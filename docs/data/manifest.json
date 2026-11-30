@@ -1,26 +1,26 @@
 {
-  "generatedAt": "2026-11-29T17:59:02.369Z",
-  "today": "2026-11-29",
+  "generatedAt": "2026-11-30T22:42:56.527Z",
+  "today": "2026-11-30",
   "sources": {
     "smartlead": {
-      "lastSuccess": "2026-11-29T17:54:55.986Z",
-      "lastAttempt": "2026-11-29T17:54:55.986Z",
+      "lastSuccess": "2026-11-30T22:39:34.654Z",
+      "lastAttempt": "2026-11-30T22:39:34.654Z",
       "error": null,
       "records": 176,
       "note": null,
       "status": "ok"
     },
     "pipedrive": {
-      "lastSuccess": "2026-11-29T17:54:54.949Z",
-      "lastAttempt": "2026-11-29T17:54:54.949Z",
+      "lastSuccess": "2026-11-30T22:39:33.198Z",
+      "lastAttempt": "2026-11-30T22:39:33.198Z",
       "error": null,
-      "records": 404,
+      "records": 359,
       "note": null,
       "status": "ok"
     },
     "heyreach": {
-      "lastSuccess": "2026-11-29T17:58:51.237Z",
-      "lastAttempt": "2026-11-29T17:58:51.237Z",
+      "lastSuccess": "2026-11-30T22:42:38.847Z",
+      "lastAttempt": "2026-11-30T22:42:38.847Z",
       "error": null,
       "records": 1,
       "note": null,
@@ -36,7 +36,7 @@
     },
     "seoIssues": {
       "lastSuccess": null,
-      "lastAttempt": "2026-11-29T17:59:02.365Z",
+      "lastAttempt": "2026-11-30T22:42:56.524Z",
       "error": null,
       "records": 239,
       "note": "Google secrets not set; showing the 2026-09-11 snapshot",
@@ -51,8 +51,8 @@
       "note": null
     },
     "tradeshows": {
-      "lastSuccess": "2026-11-29T17:59:02.366Z",
-      "lastAttempt": "2026-11-29T17:59:02.366Z",
+      "lastSuccess": "2026-11-30T22:42:56.525Z",
+      "lastAttempt": "2026-11-30T22:42:56.525Z",
       "error": null,
       "records": 226,
       "note": null,
