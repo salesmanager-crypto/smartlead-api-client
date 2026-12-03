@@ -393,7 +393,7 @@
 <header class="top">
   <div>
     <h1>Trade Show Calendar</h1>
-    <div class="sub">Europe &amp; UK shows where most exhibitors are consumer-product brands that could sell on Amazon US</div>
+    <div class="sub">Europe, UK &amp; South America shows where most exhibitors are consumer-product brands that could sell on Amazon US</div>
   </div>
   <div class="spacer"></div>
   <div class="updated" id="lastUpdated">Last updated: –</div>
@@ -413,6 +413,9 @@
 
   <section class="panel" id="panel">
     <div class="filters" id="filters">
+      <label>Region<select id="fRegion">
+        <option value="">All regions</option><option value="Europe">Europe &amp; UK</option><option value="South America">South America</option>
+      </select></label>
       <label>Country<select id="fCountry"></select></label>
       <label>Sector<select id="fSector"></select></label>
       <label>App<select id="fApp">
@@ -553,7 +556,7 @@
     month: initialMonth(),
     sort: { key: "dates", dir: 1 },
     open: new Set(),
-    f: { country: "", sector: "", app: "", fit: "", ex: "", text: "" }
+    f: { region: "", country: "", sector: "", app: "", fit: "", ex: "", text: "" }
   };
 
   function initialMonth() {
@@ -610,19 +613,23 @@
   fillSelect($("fCountry"), "countries", uniq(SHOWS.map(function (s) { return s.country; })));
   fillSelect($("fSector"), "sectors", uniq([].concat.apply([], SHOWS.map(function (s) { return s.sectors || []; }))));
 
-  [["fCountry", "country"], ["fSector", "sector"], ["fApp", "app"], ["fFit", "fit"], ["fEx", "ex"]].forEach(function (p) {
+  [["fRegion", "region"], ["fCountry", "country"], ["fSector", "sector"], ["fApp", "app"], ["fFit", "fit"], ["fEx", "ex"]].forEach(function (p) {
     $(p[0]).addEventListener("change", function () { state.f[p[1]] = this.value; render(); });
   });
   $("fText").addEventListener("input", function () { state.f.text = this.value; render(); });
   $("fClear").addEventListener("click", function () {
-    state.f = { country: "", sector: "", app: "", fit: "", ex: "", text: "" };
-    ["fCountry", "fSector", "fApp", "fFit", "fEx", "fText"].forEach(function (id) { $(id).value = ""; });
+    state.f = { region: "", country: "", sector: "", app: "", fit: "", ex: "", text: "" };
+    ["fRegion", "fCountry", "fSector", "fApp", "fFit", "fEx", "fText"].forEach(function (id) { $(id).value = ""; });
     render();
   });
+
+  var SOUTH_AMERICA = ["Brazil", "Argentina", "Chile", "Colombia", "Peru", "Uruguay", "Paraguay", "Ecuador", "Bolivia", "Venezuela"];
+  function regionOf(s) { return SOUTH_AMERICA.indexOf(s.country) >= 0 ? "South America" : "Europe"; }
 
   function applyFilters(list) {
     var f = state.f, q = f.text.trim().toLowerCase();
     return list.filter(function (s) {
+      if (f.region && regionOf(s) !== f.region) return false;
       if (f.country && s.country !== f.country) return false;
       if (f.sector && (s.sectors || []).indexOf(f.sector) < 0) return false;
       if (f.app && appKey(s) !== f.app) return false;

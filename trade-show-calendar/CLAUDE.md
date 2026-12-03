@@ -1,6 +1,6 @@
 # Trade Show Calendar: rules and research method
 
-This folder holds Albert Scott's calendar of European and UK trade shows where most exhibitors are
+This folder holds Albert Scott's calendar of European, UK and South American trade shows where most exhibitors are
 consumer-product brands that could sell on Amazon US. Albert Scott helps brands (mostly European)
 launch and grow on Amazon US and runs its own US warehouse. The team goes to these shows to meet
 exhibiting brands.
@@ -29,12 +29,16 @@ Include: the EU, the UK, Ireland, Switzerland, Norway, Iceland and the Balkans (
 Herzegovina, Montenegro, North Macedonia, Albania, Kosovo, plus EU members Slovenia, Croatia,
 Bulgaria, Romania and Greece).
 Include shows in **Istanbul**, with `country: "Türkiye (Istanbul)"` so they're clearly marked.
-Exclude Russia, Belarus and anything outside Europe (Dubai, Hong Kong, US, etc.).
+Also include **South America**: Brazil, Argentina, Chile, Colombia, Peru, Uruguay, Paraguay,
+Ecuador, Bolivia and Venezuela (added 2026-12-03 at the user's request).
+Exclude Russia, Belarus and anything outside Europe and South America (Dubai, Hong Kong, US,
+Mexico, Central America, etc.).
 
 Use English country names: `Germany`, `United Kingdom`, `France`, `Italy`, `Spain`, `Netherlands`,
 `Belgium`, `Switzerland`, `Austria`, `Poland`, `Denmark`, `Sweden`, `Norway`, `Finland`, `Ireland`,
 `Portugal`, `Czech Republic`, `Hungary`, `Greece`, `Romania`, `Bulgaria`, `Croatia`, `Slovenia`,
-`Serbia`, `Türkiye (Istanbul)`, etc.
+`Serbia`, `Türkiye (Istanbul)`, `Brazil`, `Argentina`, `Chile`, `Colombia`, `Peru`, etc.
+The page's Region filter groups countries into Europe and South America, so use these exact names.
 
 ## 2. Which shows qualify
 
@@ -116,9 +120,15 @@ Search each month from several angles and cross-check the results:
    Valencia, Exponor/FIL Lisbon, Brussels Expo, Paris Nord Villepinte and Porte de Versailles. UK:
    NEC Birmingham, ExCeL, Olympia, Business Design Centre, Harrogate Convention Centre, Manchester
    Central and SEC Glasgow. Istanbul: Tüyap, Istanbul Expo Center (IFM) and the Lütfi Kırdar centre.
+   South America: São Paulo Expo, Expo Center Norte, Distrito Anhembi, Transamerica Expo, Pro Magno
+   (São Paulo), Serra Park/Fenac (Gramado/Novo Hamburgo), Corferias (Bogotá), Plaza Mayor (Medellín),
+   La Rural and Costa Salguero (Buenos Aires), Espacio Riesco (Santiago), Jockey Plaza / Lima
+   centres. Brazilian organisers: RX Brasil (Reed), Informa Markets Brasil, NürnbergMesse Brasil,
+   Messe Frankfurt Brasil, Couromoda Feiras.
 3. **Sector searches in English and local languages:** German "Messe", French "salon
    professionnel", Italian "fiera", Spanish "feria", Dutch "beurs", Polish "targi", Swedish "mässa",
-   Danish/Norwegian "messe", Turkish "fuarı", Czech "veletrh", Portuguese "feira". Combine each with
+   Danish/Norwegian "messe", Turkish "fuarı", Czech "veletrh", Portuguese "feira" (Brazil: "feira de negócios", "feira
+   B2B"), Latin American Spanish "feria", "exposición", "expo". Combine each with
    each sector and the month.
 4. **Trade press and industry associations** that publish show calendars: Toy World, Progressive
    Preview, Drapers, Fashion United, Cosmetics Business, Premium Beauty News, Pet Industry News,

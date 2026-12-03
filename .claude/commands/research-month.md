@@ -1,11 +1,11 @@
 ---
-description: Research every qualifying Europe/UK consumer-brand trade show for one month and add it to the Trade Show Calendar
+description: Research every qualifying Europe/UK/South America consumer-brand trade show for one month and add it to the Trade Show Calendar
 argument-hint: <Month Year>, e.g. March 2027 or 03/2027
 ---
 
 # /research-month $ARGUMENTS
 
-Research **every** trade show in Europe and the UK that starts in, or runs into, **$ARGUMENTS** and
+Research **every** trade show in Europe, the UK and South America that starts in, or runs into, **$ARGUMENTS** and
 where most exhibitors are consumer-product brands that could sell on Amazon US. Add the results to the
 Trade Show Calendar in `trade-show-calendar/`. If the month already has data, keep it, add to it and
 update it. Don't start over.
@@ -33,7 +33,9 @@ team goes to these shows to meet exhibiting brands, so missing a relevant show i
 ## 1. Inclusion rules
 
 **Geography:** the EU, UK, Ireland, Switzerland, Norway, Iceland and the Balkans. Include Istanbul with
-`country: "Türkiye (Istanbul)"`. Exclude Russia, Belarus and anything outside Europe.
+`country: "Türkiye (Istanbul)"`. Also include South America (Brazil, Argentina, Chile, Colombia,
+Peru, Uruguay, Paraguay, Ecuador, Bolivia, Venezuela). Exclude Russia, Belarus and anything outside
+Europe and South America.
 
 **Qualifies** only if most exhibitors are brands or manufacturers of physical consumer products that
 could be sold on Amazon US. The sectors are:
@@ -97,7 +99,8 @@ to. Each agent must search from all of these angles and cross-check:
    Bella Center/MCH, Stockholmsmässan, Messe Wien, Ptak Warsaw Expo, Poznań, Helexpo, Fira Valencia,
    Exponor/FIL Lisbon, Brussels Expo, Paris Nord Villepinte, Porte de Versailles; UK: NEC Birmingham,
    ExCeL, Olympia, Business Design Centre, Harrogate Convention Centre, Manchester Central, SEC Glasgow;
-   Istanbul: Tüyap, Istanbul Expo Center.
+   Istanbul: Tüyap, Istanbul Expo Center. South America: São Paulo Expo, Expo Center Norte, Anhembi,
+   Transamerica Expo, Corferias, La Rural, Espacio Riesco.
 3. **Sector searches in English and local languages:** German "Messe", French "salon professionnel",
    Italian "fiera", Spanish "feria", Dutch "beurs", Polish "targi", Swedish "mässa", Danish/Norwegian
    "messe", Turkish "fuarı", Czech "veletrh", Portuguese "feira". Combine each with each sector and the

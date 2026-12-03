@@ -36,7 +36,9 @@ spot-check of existing rows. For every month in range:
 ## Inclusion rules (same as /research-month)
 
 **Geography:** the EU, UK, Ireland, Switzerland, Norway, Iceland and the Balkans. Include Istanbul as
-`country: "Türkiye (Istanbul)"`. Exclude Russia, Belarus and anything outside Europe.
+`country: "Türkiye (Istanbul)"`. Also include South America (Brazil, Argentina, Chile, Colombia,
+Peru, Uruguay, Paraguay, Ecuador, Bolivia, Venezuela). Exclude Russia, Belarus and anything outside
+Europe and South America.
 
 **Qualifies** only if most exhibitors are brands or manufacturers of physical consumer products that
 could be sold on Amazon US. The sectors are: packaged/shelf-stable food and soft drinks (snacks,
