@@ -2,6 +2,55 @@
 
 Newest run first. Each entry: what was added, changed or removed, and why.
 
+## 2026-12-03: research March, April and May 2027 (both calendars)
+
+**Command:** the equivalent of `/research-month` for March, April and May 2027. No team removals were
+waiting in the calendar's `removed` list. Eight subagents searched in parallel: five EU sector groups
+(food/coffee/health, beauty/fashion, home/gift/garden, toys/kids/hobby/pet, sports/outdoor/auto/tech),
+one EU regional and database sweep, Brazil, and Spanish-speaking South America. Same search-only
+limitation as before: about half the dates come from listing sites (`dates TBC`) and most apps are
+"unknown". The 18 March–May leads in `data/leads-mar-jul-2027.json` were verified and used.
+
+**Added: 67 shows** (EU / UK 50, South America 17):
+
+| Month | Shows (by months_covered) | Current figure | Last-edition figure | Not found |
+|---|---|---|---|---|
+| Mar 2027 | 20 | 1 | 11 | 8 |
+| Apr 2027 | 31 | 0 | 22 | 9 |
+| May 2027 | 18 | 2 | 13 | 3 |
+
+(March includes Athens International Jewellery Show, which starts in February. BFSHOW's May edition and
+Celebra Show run into June.)
+
+**Merged duplicates:** Iberpet, WorldFood Poland and Barcelona Bridal Fashion Week were each found by two
+agents; the better-sourced record was kept.
+
+**Left out:** Watches and Wonders Geneva (luxury watch houses, ~75 brands, not an Amazon fit).
+
+**Notable decisions:**
+- HIGH END has moved from Munich to Vienna; Techno-Classica moved to Dortmund in September.
+- TuttoFood now runs in even years and Cibus in odd years, so Cibus is the 2027 show.
+- Natural & Organic Products Europe moved to September; Alimentaria and Eisenwarenmesse are next in 2028.
+- Zoomark dates: the 2025 closing release said 10–12 May, later press 11–13 May, so `dates TBC`.
+- Euroluce is inside the Salone del Mobile record; the UK Food & Drink Shows are one row (Farm Shop &
+  Deli Show), with the foodservice-led Food & Drink Expo noted.
+- Sportfiskemässan: one agent thought it was biennial, the other found the organiser's 2027 release;
+  kept, with the 2028 move to Jönköping in `notes`.
+
+**Rejected (outside the window or out of scope), examples:** Esxence (moved to Feb), Professional Beauty
+London (Oct), World of Coffee and Free From Functional (June), UK Games Expo, Automechanika Birmingham,
+Eurobike, Exclusively Housewares, spoga+gafa, Eletrolar Show and Naturaltech (June), Perú Moda (Aug/Oct),
+Clerkenwell Design Week and Interzum (contract/components), Grand Designs Live (self-build), Emitex,
+Expomin and Expoconstrucción (industrial).
+
+**Not checked for lack of searches:** Gastronord, Polagra, Veggie World, Caffè Culture, MOMAD, Supreme
+Women&Men, Bike Brno, Salão Duas Rodas, Autop, Alimentec Bogotá, Tones of Beauty (one listing says
+31 May–1 Jun, most say 30 Jun).
+
+**Team Google Sheet:** new tabs March, April and May (duplicated from February, copied rows cleared),
+with shows over 500 exhibitors in columns A–F: March 4, April 8, May 6. Listing-only dates have
+"(dates TBC)" added.
+
 ## 2026-12-03 (latest): archive and "Not a fit"
 
 **Page only, no data changes.**
