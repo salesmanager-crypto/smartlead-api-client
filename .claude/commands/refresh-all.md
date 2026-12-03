@@ -35,9 +35,8 @@ spot-check of existing rows. For every month in range:
 
 ## Inclusion rules (same as /research-month)
 
-**Geography:** the EU, UK, Ireland, Switzerland, Norway, Iceland and the Balkans. Include Istanbul as
-`country: "Türkiye (Istanbul)"`. Also include South America (Brazil, Argentina, Chile, Colombia,
-Peru, Uruguay, Paraguay, Ecuador, Bolivia, Venezuela). Exclude Russia, Belarus and anything outside
+**Geography:** the EU, UK, Ireland, Switzerland, Norway, Iceland and the Balkans. Also include South America (Brazil, Argentina, Chile, Colombia,
+Peru, Uruguay, Paraguay, Ecuador, Bolivia, Venezuela). Exclude Türkiye (including Istanbul), Russia, Belarus and anything outside
 Europe and South America.
 
 **Qualifies** only if most exhibitors are brands or manufacturers of physical consumer products that
@@ -71,7 +70,7 @@ than duplicating them. Each agent searches from all four angles and cross-checks
    Barcelona, Comexposium, RX Global, Informa Markets, Clarion, Hyve, Easyfairs, Jaarbeurs, Bella
    Center/MCH, Stockholmsmässan, Messe Wien, Ptak Warsaw Expo, Poznań, Helexpo, Fira Valencia,
    Exponor/FIL, Brussels Expo, Paris Nord Villepinte, Porte de Versailles, NEC, ExCeL, Olympia,
-   Business Design Centre, Harrogate, Manchester Central, SEC Glasgow, Tüyap, Istanbul Expo Center.
+   Business Design Centre, Harrogate, Manchester Central, SEC Glasgow.
 3. **Sector searches in English and local languages:** Messe, salon professionnel, fiera, feria,
    beurs, targi, mässa, messe, fuarı, veletrh, feira, combined with each sector and month.
 4. **Trade press and associations:** Toy World, Progressive Preview, Drapers, FashionUnited,

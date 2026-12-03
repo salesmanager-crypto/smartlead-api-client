@@ -133,6 +133,41 @@
   .btn.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
   .btn.primary:hover { background: var(--brand-2); }
 
+  /* Calendar (region) tabs */
+  .regions {
+    display: flex;
+    gap: 2px;
+    border-bottom: 2px solid var(--line);
+    margin-bottom: 14px;
+    overflow-x: auto;
+  }
+  .region {
+    border: 0;
+    background: none;
+    padding: 10px 18px 9px;
+    margin-bottom: -2px;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .region:hover { color: var(--ink); }
+  .region.active { color: var(--brand); border-bottom-color: var(--brand); }
+  .region .n {
+    font-size: 11.5px;
+    font-weight: 500;
+    background: var(--line-2);
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 0 8px;
+  }
+  .region.active .n { background: var(--brand); color: var(--on-brand); }
+
   /* Month bar */
   .monthbar {
     display: flex;
@@ -393,7 +428,7 @@
 <header class="top">
   <div>
     <h1>Trade Show Calendar</h1>
-    <div class="sub">Europe, UK &amp; South America shows where most exhibitors are consumer-product brands that could sell on Amazon US</div>
+    <div class="sub">EU / UK and South America shows where most exhibitors are consumer-product brands that could sell on Amazon US</div>
   </div>
   <div class="spacer"></div>
   <div class="updated" id="lastUpdated">Last updated: –</div>
@@ -402,6 +437,7 @@
 </header>
 
 <main>
+  <nav class="regions" id="regions" aria-label="Calendar"></nav>
   <div class="monthbar">
     <div class="tabs" id="tabs"></div>
     <form class="goto" id="gotoForm" autocomplete="off">
@@ -413,9 +449,6 @@
 
   <section class="panel" id="panel">
     <div class="filters" id="filters">
-      <label>Region<select id="fRegion">
-        <option value="">All regions</option><option value="Europe">Europe &amp; UK</option><option value="South America">South America</option>
-      </select></label>
       <label>Country<select id="fCountry"></select></label>
       <label>Sector<select id="fSector"></select></label>
       <label>App<select id="fApp">
@@ -552,15 +585,28 @@
   researched.forEach(function (m) { if (tabMonths.indexOf(m) < 0) tabMonths.push(m); });
   tabMonths.sort();
 
+  var REGIONS = [["eu", "EU / UK"], ["sa", "South America"]];
+  var SOUTH_AMERICA = ["Brazil", "Argentina", "Chile", "Colombia", "Peru", "Uruguay", "Paraguay", "Ecuador", "Bolivia", "Venezuela"];
+  function regionOf(s) { return SOUTH_AMERICA.indexOf(s.country) >= 0 ? "sa" : "eu"; }
+  function regionLabel(k) { return REGIONS.filter(function (r) { return r[0] === k; })[0][1]; }
+  function regionShows(k) { return SHOWS.filter(function (s) { return regionOf(s) === k; }); }
+  function parseHash() {
+    var h = decodeURIComponent(location.hash.slice(1)), region = "eu";
+    var m = /^(eu|sa)(?:\/(.*))?$/i.exec(h);
+    if (m) { region = m[1].toLowerCase(); h = m[2] || ""; }
+    return { region: region, month: parseMonth(h) };
+  }
+
   var state = {
+    region: parseHash().region,
     month: initialMonth(),
     sort: { key: "dates", dir: 1 },
     open: new Set(),
-    f: { region: "", country: "", sector: "", app: "", fit: "", ex: "", text: "" }
+    f: { country: "", sector: "", app: "", fit: "", ex: "", text: "" }
   };
 
   function initialMonth() {
-    var fromHash = parseMonth(decodeURIComponent(location.hash.slice(1)));
+    var fromHash = parseHash().month;
     if (fromHash) return fromHash;
     var now = new Date(), cur = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
     if (tabMonths.indexOf(cur) >= 0) return cur;
@@ -568,11 +614,29 @@
   }
 
   function showsIn(month) {
-    return SHOWS.filter(function (s) { return (s.months_covered || []).indexOf(month) >= 0; });
+    return SHOWS.filter(function (s) { return regionOf(s) === state.region && (s.months_covered || []).indexOf(month) >= 0; });
   }
 
   // ---------- header + tabs ----------
   $("lastUpdated").textContent = "Last updated: " + (lastUpdated ? fmtDate(lastUpdated) : "–");
+
+  function renderRegions() {
+    $("regions").innerHTML = REGIONS.map(function (r) {
+      return '<button class="region' + (r[0] === state.region ? " active" : "") + '" data-r="' + r[0] + '" aria-pressed="' + (r[0] === state.region) + '">' +
+        esc(r[1]) + '<span class="n">' + regionShows(r[0]).length + "</span></button>";
+    }).join("");
+  }
+  $("regions").addEventListener("click", function (e) {
+    var b = e.target.closest(".region");
+    if (!b || b.dataset.r === state.region) return;
+    state.region = b.dataset.r;
+    state.f.country = ""; $("fCountry").value = "";
+    fillCountries();
+    goTo(state.month);
+  });
+  function fillCountries() {
+    fillSelect($("fCountry"), "countries", uniq(regionShows(state.region).map(function (s) { return s.country; })));
+  }
 
   function renderTabs() {
     $("tabs").innerHTML = tabMonths.map(function (m) {
@@ -597,7 +661,7 @@
   function goTo(m) {
     state.month = m;
     state.open.clear();
-    history.replaceState(null, "", "#" + m);
+    history.replaceState(null, "", "#" + state.region + "/" + m);
     render();
   }
 
@@ -610,26 +674,22 @@
     el.value = values.indexOf(cur) >= 0 ? cur : "";
   }
   function uniq(arr) { return Array.from(new Set(arr)).sort(function (a, b) { return a.localeCompare(b); }); }
-  fillSelect($("fCountry"), "countries", uniq(SHOWS.map(function (s) { return s.country; })));
+  fillCountries();
   fillSelect($("fSector"), "sectors", uniq([].concat.apply([], SHOWS.map(function (s) { return s.sectors || []; }))));
 
-  [["fRegion", "region"], ["fCountry", "country"], ["fSector", "sector"], ["fApp", "app"], ["fFit", "fit"], ["fEx", "ex"]].forEach(function (p) {
+  [["fCountry", "country"], ["fSector", "sector"], ["fApp", "app"], ["fFit", "fit"], ["fEx", "ex"]].forEach(function (p) {
     $(p[0]).addEventListener("change", function () { state.f[p[1]] = this.value; render(); });
   });
   $("fText").addEventListener("input", function () { state.f.text = this.value; render(); });
   $("fClear").addEventListener("click", function () {
-    state.f = { region: "", country: "", sector: "", app: "", fit: "", ex: "", text: "" };
-    ["fRegion", "fCountry", "fSector", "fApp", "fFit", "fEx", "fText"].forEach(function (id) { $(id).value = ""; });
+    state.f = { country: "", sector: "", app: "", fit: "", ex: "", text: "" };
+    ["fCountry", "fSector", "fApp", "fFit", "fEx", "fText"].forEach(function (id) { $(id).value = ""; });
     render();
   });
-
-  var SOUTH_AMERICA = ["Brazil", "Argentina", "Chile", "Colombia", "Peru", "Uruguay", "Paraguay", "Ecuador", "Bolivia", "Venezuela"];
-  function regionOf(s) { return SOUTH_AMERICA.indexOf(s.country) >= 0 ? "South America" : "Europe"; }
 
   function applyFilters(list) {
     var f = state.f, q = f.text.trim().toLowerCase();
     return list.filter(function (s) {
-      if (f.region && regionOf(s) !== f.region) return false;
       if (f.country && s.country !== f.country) return false;
       if (f.sector && (s.sectors || []).indexOf(f.sector) < 0) return false;
       if (f.app && appKey(s) !== f.app) return false;
@@ -675,6 +735,7 @@
 
   // ---------- render ----------
   function render() {
+    renderRegions();
     renderTabs();
     var month = state.month, all = showsIn(month), isResearched = researched.has(month);
     var body = $("body"), summary = $("summary");
@@ -700,7 +761,7 @@
     var nNew = all.filter(isNew).length, nUpd = all.filter(isUpdated).length;
     var mnote = META.month_notes && META.month_notes[month];
     summary.innerHTML =
-      "<span><b>" + monthLabel(month) + "</b>: " + all.length + " show" + (all.length === 1 ? "" : "s") +
+      "<span><b>" + esc(regionLabel(state.region)) + ", " + monthLabel(month) + "</b>: " + all.length + " show" + (all.length === 1 ? "" : "s") +
       (list.length !== all.length ? " (" + list.length + " shown)" : "") + "</span>" +
       '<span><span class="dot" style="background:var(--green)"></span>' + cnt("current") + " this edition</span>" +
       '<span><span class="dot" style="background:var(--amber-dot)"></span>' + cnt("previous") + " last edition</span>" +
@@ -834,7 +895,11 @@
   }
   document.addEventListener("click", function (e) { if (!pop.contains(e.target) && !e.target.closest("[data-ex]")) pop.hidden = true; });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") pop.hidden = true; });
-  window.addEventListener("hashchange", function () { var m = parseMonth(decodeURIComponent(location.hash.slice(1))); if (m && m !== state.month) goTo(m); });
+  window.addEventListener("hashchange", function () {
+    var h = parseHash();
+    if (h.region !== state.region) { state.region = h.region; state.f.country = ""; fillCountries(); }
+    goTo(h.month || state.month);
+  });
 
   function toast(msg) {
     var t = $("toast");
@@ -909,11 +974,11 @@
   }
   $("exportMonth").addEventListener("click", function () {
     var list = sortList(applyFilters(showsIn(state.month)));
-    exportCSV("trade-shows-" + state.month + ".csv", list);
+    exportCSV("trade-shows-" + state.region + "-" + state.month + ".csv", list);
   });
   $("exportAll").addEventListener("click", function () {
-    var list = SHOWS.slice().sort(function (a, b) { return sortVal(a, "dates").localeCompare(sortVal(b, "dates")); });
-    exportCSV("trade-shows-all.csv", list);
+    var list = regionShows(state.region).sort(function (a, b) { return sortVal(a, "dates").localeCompare(sortVal(b, "dates")); });
+    exportCSV("trade-shows-" + state.region + "-all.csv", list);
   });
 
   render();

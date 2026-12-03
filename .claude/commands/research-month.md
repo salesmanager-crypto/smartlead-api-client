@@ -32,9 +32,8 @@ team goes to these shows to meet exhibiting brands, so missing a relevant show i
 
 ## 1. Inclusion rules
 
-**Geography:** the EU, UK, Ireland, Switzerland, Norway, Iceland and the Balkans. Include Istanbul with
-`country: "Türkiye (Istanbul)"`. Also include South America (Brazil, Argentina, Chile, Colombia,
-Peru, Uruguay, Paraguay, Ecuador, Bolivia, Venezuela). Exclude Russia, Belarus and anything outside
+**Geography:** the EU, UK, Ireland, Switzerland, Norway, Iceland and the Balkans. Also include South America (Brazil, Argentina, Chile, Colombia,
+Peru, Uruguay, Paraguay, Ecuador, Bolivia, Venezuela). Exclude Türkiye (including Istanbul), Russia, Belarus and anything outside
 Europe and South America.
 
 **Qualifies** only if most exhibitors are brands or manufacturers of physical consumer products that
@@ -99,11 +98,11 @@ to. Each agent must search from all of these angles and cross-check:
    Bella Center/MCH, Stockholmsmässan, Messe Wien, Ptak Warsaw Expo, Poznań, Helexpo, Fira Valencia,
    Exponor/FIL Lisbon, Brussels Expo, Paris Nord Villepinte, Porte de Versailles; UK: NEC Birmingham,
    ExCeL, Olympia, Business Design Centre, Harrogate Convention Centre, Manchester Central, SEC Glasgow;
-   Istanbul: Tüyap, Istanbul Expo Center. South America: São Paulo Expo, Expo Center Norte, Anhembi,
+   South America: São Paulo Expo, Expo Center Norte, Anhembi,
    Transamerica Expo, Corferias, La Rural, Espacio Riesco.
 3. **Sector searches in English and local languages:** German "Messe", French "salon professionnel",
    Italian "fiera", Spanish "feria", Dutch "beurs", Polish "targi", Swedish "mässa", Danish/Norwegian
-   "messe", Turkish "fuarı", Czech "veletrh", Portuguese "feira". Combine each with each sector and the
+   "messe", Czech "veletrh", Portuguese "feira". Combine each with each sector and the
    month.
 4. **Trade press and associations** with show calendars: Toy World, Progressive Preview, Drapers,
    FashionUnited, Cosmetics Business, Pet Industry News, Kitchenware International, Gift Focus, Bike

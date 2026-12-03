@@ -2,6 +2,23 @@
 
 Newest run first. Each entry: what was added, changed or removed, and why.
 
+## 2026-12-03 (later): two calendars, Türkiye removed
+
+**Command:** user request: separate EU / UK and South America calendars, and drop Türkiye because the
+team doesn't attend shows there.
+
+**Page:** the Region filter is replaced by two calendar tabs at the top, **EU / UK** and **South America**,
+each with its own month tabs, counts, country list and CSV export. Links remember the calendar
+(`#sa/2027-02`); old links such as `#2027-02` open the EU / UK calendar.
+
+**Removed: 5 shows in Istanbul** (out of scope: Türkiye is now excluded in CLAUDE.md and both commands):
+`cbme-turkiye-2026` (Nov), `worldfood-istanbul-2026` (Dec), `iiff-istanbul-furniture-fair-2027` (Jan),
+`istanbul-toy-fair-2027` and `ifco-istanbul-2027-02` (Feb).
+
+**Team Google Sheet:** no change. None of the Istanbul shows were on the sheet.
+
+**Totals now:** 119 shows (EU / UK 107, South America 12).
+
 ## 2026-12-03: South America added (November 2026 – February 2027)
 
 **Command:** scope change requested by the user ("include shows in Brazil and South America"). The geography rules
