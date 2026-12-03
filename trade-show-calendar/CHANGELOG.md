@@ -2,6 +2,44 @@
 
 Newest run first. Each entry: what was added, changed or removed, and why.
 
+## 2026-12-03: South America added (November 2026 – February 2027)
+
+**Command:** scope change requested by the user ("include shows in Brazil and South America"). The geography rules
+in CLAUDE.md, `/research-month` and `/refresh-all` now include Brazil, Argentina, Chile, Colombia, Peru,
+Uruguay, Paraguay, Ecuador, Bolivia and Venezuela. The page has a new **Region** filter (Europe & UK /
+South America) and an updated subtitle.
+
+**How it was researched.** Three subagents worked in parallel: Brazilian fashion, footwear and jewellery; all
+other Brazilian sectors; and Spanish-speaking South America. The same search-only limitation as the first
+build applies: no official site could be opened, so most South American records say "official domain not
+confirmed by search" and every app is "unknown". December to February is the low season in the southern
+half of the continent, so the list is short.
+
+**Added: 12 shows** (Brazil 8, Colombia 4)
+- Nov 2026 (already past): BFSHOW (300 brands), Bijoias (dates TBC), Semana Internacional do Café,
+  Chocoshow Bogotá, Expopet Medellín.
+- Dec 2026: Expoartesanías Bogotá (800 exhibitors expected; partial fit, artisan producers).
+- Jan 2027: Fenin Fashion Outono/Inverno, Gramado (26–29 Jan, dates TBC, 800+ brands in 2025);
+  ABIMAD, São Paulo (26–29 Jan, high-end furniture and decor, partial fit).
+- Feb 2027: ABCasa Fair and ABUP Show (both listed for 14–17 Feb in São Paulo, so one listing may be
+  wrong; dates TBC), FENINJER+ jewellery (15–18 Feb, dates TBC), IFLS + EICI Bogotá (dates unknown,
+  may have moved to August).
+
+**Left out after review:** Couromoda 2027 (no sign of a 2027 edition), Zero Grau 2026 (no sign the Nov 2026
+edition ran; next listed Nov 2027), Ruraq Maki and De Nuestras Manos (Peruvian government craft markets of
+artisan collectives, not brands), Expo Chile Inspira (one-day consumer perfume fair with no official site
+or exhibitor figure), Haus Decor Show (building finishes), CCXP (pop-culture event), Expo Fishing MS (small
+first edition).
+
+**Outside the window** (candidates for March–July research): Abrin toys and Pueri Expo (Apr), Pesca &
+Companhia (Mar), Celebra Show (May/Jun), Mega Artesanal (Jul), Francal and Fevest (Jun/Jul), Colombiamoda
+(Jul), Feria del Juguete Buenos Aires (May), Presentes/CAFIRA Buenos Aires (Mar), Beauty Fair and Pet
+South America (Aug/Sep).
+
+**Team Google Sheet** (columns A–F only):
+- December tab: appended Expoartesanías (row 4).
+- January tab: appended Fenin Fashion Outono/Inverno (row 17), marked "(dates TBC)".
+
 ## 2026-10-28: initial build, November 2026 – February 2027
 
 **Command:** initial build (the equivalent of `/research-month` for Nov 2026, Dec 2026, Jan 2027 and Feb 2027).
