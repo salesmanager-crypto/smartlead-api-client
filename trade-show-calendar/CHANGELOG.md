@@ -2,6 +2,18 @@
 
 Newest run first. Each entry: what was added, changed or removed, and why.
 
+## 2026-12-03 (latest): archive and "Not a fit"
+
+**Page only, no data changes.**
+- **Archive:** months that have finished leave the month tabs and move into an **Archive** menu on the
+  left (November 2026 today). An archived month still opens, with an "Archived" note.
+- **✕ Not a fit:** every show has a remove button (optional reason). On the published calendar the
+  removal is shared with everyone through the artifact's database (collection `removed`). A
+  **Removed (N)** button lists them with **Restore**. A local file:// copy keeps removals in that
+  browser only.
+- Research commands now start by moving team removals into `data/excluded.json` (new, empty) so they
+  are never re-added or synced to the sheet (CLAUDE.md section 9).
+
 ## 2026-12-03 (later): two calendars, Türkiye removed
 
 **Command:** user request: separate EU / UK and South America calendars, and drop Türkiye because the

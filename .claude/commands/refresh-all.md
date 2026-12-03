@@ -35,6 +35,10 @@ spot-check of existing rows. For every month in range:
 
 ## Inclusion rules (same as /research-month)
 
+**Team removals first:** follow CLAUDE.md section 9: read the published calendar's `removed`
+collection, move those shows out of `data/shows.js` into `data/excluded.json`, and never re-add or
+sheet-sync anything in `data/excluded.json`.
+
 **Geography:** the EU, UK, Ireland, Switzerland, Norway, Iceland and the Balkans. Also include South America (Brazil, Argentina, Chile, Colombia,
 Peru, Uruguay, Paraguay, Ecuador, Bolivia, Venezuela). Exclude Türkiye (including Istanbul), Russia, Belarus and anything outside
 Europe and South America.

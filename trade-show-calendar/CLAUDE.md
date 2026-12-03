@@ -261,3 +261,22 @@ Sheet: https://docs.google.com/spreadsheets/d/1-k0Vo7qEbA04p5WCWhWwIbICEJNOCIZ7L
 - Formats: Location `City (Venue), Country`; Dates `05–08 Nov 2026` (en dash, two-digit days;
   `28 Nov–06 Dec 2026` across months); Exhibitors `1,240` for this edition or `861 (2025)` for the
   last edition's figure; Website is the full URL.
+
+## 9. Shows the team removed ("Not a fit")
+
+The published calendar (https://claude.ai/artifact/HCqXukQWiGWNbW2hHF7SPS) has a **✕ Not a fit** button
+on every show. A removal is stored in the artifact's shared database, collection `removed`, one
+document per show id: `{id, name, reason, removed_on}`. **Restore** deletes the document.
+
+At the start of every `/research-month` or `/refresh-all` run:
+1. Read the collection (`ArtifactData` → `list`, collection `removed`, with the artifact URL above).
+2. For each removed id still in `data/shows.js`: delete the record, append
+   `{id, name, reason, removed_on}` to `data/excluded.json`, and log it in CHANGELOG.md under
+   "Removed by the team". Then delete the db document, because the show is gone from the data.
+3. Never re-add a show listed in `data/excluded.json` (match by name, any edition year) unless the
+   user asks.
+4. Never add an excluded show to the team Google Sheet. Rows already on the sheet stay, because rows
+   are never deleted there: tell the user which ones to remove by hand.
+
+Months that have finished move into the page's **Archive** menu automatically (by the viewer's
+clock); nothing in the data changes.

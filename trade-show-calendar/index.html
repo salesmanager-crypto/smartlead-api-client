@@ -168,6 +168,51 @@
   }
   .region.active .n { background: var(--brand); color: var(--on-brand); }
 
+  /* Archive picker, remove button, modal */
+  .archive select {
+    border: 1px dashed var(--line);
+    background: var(--panel);
+    border-radius: 6px;
+    padding: 6px 8px;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .archive.active select { border-style: solid; border-color: var(--brand); color: var(--brand); font-weight: 600; }
+  .archived-note { background: var(--line-2); color: var(--ink-2); border-radius: 6px; padding: 2px 8px; font-size: 12.5px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  td.c-rm { width: 1%; white-space: nowrap; text-align: right; }
+  .rm {
+    border: 1px solid transparent;
+    background: none;
+    color: var(--ink-3);
+    border-radius: 6px;
+    padding: 3px 8px;
+    cursor: pointer;
+    font-size: 12.5px;
+  }
+  tr.row:hover .rm { border-color: var(--line); color: var(--ink-2); }
+  .rm:hover { color: var(--red) !important; border-color: var(--red) !important; background: var(--panel); }
+  .rm.restore { color: var(--brand); border-color: var(--line); }
+  .rm.restore:hover { color: var(--brand) !important; border-color: var(--brand) !important; }
+  .rm-reason { display: block; font-size: 12px; color: var(--ink-3); font-weight: 400; margin-top: 2px; }
+  #fRemoved.on { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.35);
+    display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+  }
+  .modal {
+    background: var(--panel); color: var(--ink); border-radius: 10px; padding: 20px;
+    width: min(440px, 100%); box-shadow: 0 10px 40px rgba(0,0,0,.25);
+  }
+  .modal h3 { margin: 0 0 6px; font-size: 16px; }
+  .modal p { margin: 0 0 12px; color: var(--ink-2); font-size: 13px; }
+  .modal input {
+    width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 6px;
+    padding: 7px 10px; background: var(--panel); margin-bottom: 14px;
+  }
+  .modal .acts { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+
   /* Month bar */
   .monthbar {
     display: flex;
@@ -439,6 +484,7 @@
 <main>
   <nav class="regions" id="regions" aria-label="Calendar"></nav>
   <div class="monthbar">
+    <label class="archive" id="archiveWrap" hidden><select id="archiveSel" aria-label="Archived months"></select></label>
     <div class="tabs" id="tabs"></div>
     <form class="goto" id="gotoForm" autocomplete="off">
       <input id="gotoInput" placeholder="Any month, e.g. March 2027 or 03/2027" aria-label="Go to month">
@@ -462,6 +508,7 @@
       </select></label>
       <label class="grow">Search<input type="search" id="fText" placeholder="Name, city, organiser, notes…"></label>
       <button class="btn" id="fClear" type="button">Clear filters</button>
+      <button class="btn" id="fRemoved" type="button" title="Shows the team marked as not a fit">Removed (0)</button>
     </div>
     <div class="summary" id="summary"></div>
     <div id="body"></div>
@@ -478,6 +525,14 @@
 
 <div class="pop" id="pop" hidden></div>
 <div class="toast" id="toast"></div>
+<div class="modal-bg" id="rmModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+    <h3 id="rmTitle">Remove this show?</h3>
+    <p id="rmText"></p>
+    <input id="rmReason" maxlength="200" placeholder="Why isn't it a fit? (optional)">
+    <div class="acts"><button class="btn" id="rmCancel" type="button">Cancel</button><button class="btn danger" id="rmOk" type="button">Remove</button></div>
+  </div>
+</div>
 
 <script src="data/shows.js"></script>
 <script>
@@ -585,11 +640,55 @@
   researched.forEach(function (m) { if (tabMonths.indexOf(m) < 0) tabMonths.push(m); });
   tabMonths.sort();
 
+  // ---------- removed ("not a fit") shows ----------
+  // Shared with the team through the artifact's db (collection "removed", one doc per show id).
+  // Opened from a file:// copy, removals are kept in this browser only.
+  var removed = {};
+  var REMOVED_KEY = "tsc-removed";
+  var removedStore = null; // db collection when shared storage is available
+  try { removed = JSON.parse(localStorage.getItem(REMOVED_KEY) || "{}") || {}; } catch (e) { removed = {}; }
+  function saveLocalRemoved() { try { localStorage.setItem(REMOVED_KEY, JSON.stringify(removed)); } catch (e) {} }
+  function isRemoved(s) { return Object.prototype.hasOwnProperty.call(removed, s.id); }
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("db").then(function (db) {
+      if (!db) return;
+      removedStore = db.collection("removed");
+      removedStore.onSnapshot(function (snap) {
+        var next = {};
+        snap.docs.forEach(function (d) { if (d.exists) next[d.id] = d.data() || {}; });
+        removed = next;
+        render();
+      }, function () { /* keep what we have */ });
+    }).catch(function () {});
+  }
+  function removeShow(s, reason) {
+    var rec = { id: s.id, name: s.name, reason: reason || "", removed_on: new Date().toISOString().slice(0, 10) };
+    removed[s.id] = rec; render();
+    if (removedStore) {
+      return removedStore.doc(s.id).set(rec).then(function () { toast("Removed " + s.name + " for everyone."); }, function () {
+        delete removed[s.id]; render();
+        toast("Couldn't save. You may only have view access to this calendar.");
+      });
+    }
+    saveLocalRemoved(); toast("Removed " + s.name + " (saved in this browser).");
+  }
+  function restoreShow(s) {
+    var old = removed[s.id];
+    delete removed[s.id]; render();
+    if (removedStore) {
+      return removedStore.doc(s.id).delete().then(function () { toast("Restored " + s.name + "."); }, function () {
+        removed[s.id] = old; render();
+        toast("Couldn't save. You may only have view access to this calendar.");
+      });
+    }
+    saveLocalRemoved(); toast("Restored " + s.name + ".");
+  }
+
   var REGIONS = [["eu", "EU / UK"], ["sa", "South America"]];
   var SOUTH_AMERICA = ["Brazil", "Argentina", "Chile", "Colombia", "Peru", "Uruguay", "Paraguay", "Ecuador", "Bolivia", "Venezuela"];
   function regionOf(s) { return SOUTH_AMERICA.indexOf(s.country) >= 0 ? "sa" : "eu"; }
   function regionLabel(k) { return REGIONS.filter(function (r) { return r[0] === k; })[0][1]; }
-  function regionShows(k) { return SHOWS.filter(function (s) { return regionOf(s) === k; }); }
+  function regionShows(k) { return SHOWS.filter(function (s) { return regionOf(s) === k && !isRemoved(s); }); }
   function parseHash() {
     var h = decodeURIComponent(location.hash.slice(1)), region = "eu";
     var m = /^(eu|sa)(?:\/(.*))?$/i.exec(h);
@@ -602,6 +701,7 @@
     month: initialMonth(),
     sort: { key: "dates", dir: 1 },
     open: new Set(),
+    showRemoved: false,
     f: { country: "", sector: "", app: "", fit: "", ex: "", text: "" }
   };
 
@@ -614,7 +714,10 @@
   }
 
   function showsIn(month) {
-    return SHOWS.filter(function (s) { return regionOf(s) === state.region && (s.months_covered || []).indexOf(month) >= 0; });
+    return SHOWS.filter(function (s) { return regionOf(s) === state.region && !isRemoved(s) && (s.months_covered || []).indexOf(month) >= 0; });
+  }
+  function removedIn(month) {
+    return SHOWS.filter(function (s) { return regionOf(s) === state.region && isRemoved(s) && (s.months_covered || []).indexOf(month) >= 0; });
   }
 
   // ---------- header + tabs ----------
@@ -638,14 +741,27 @@
     fillSelect($("fCountry"), "countries", uniq(regionShows(state.region).map(function (s) { return s.country; })));
   }
 
+  // Months that have finished move into the Archive menu.
+  var NOW = new Date();
+  var CUR_MONTH = NOW.getFullYear() + "-" + String(NOW.getMonth() + 1).padStart(2, "0");
+  function isArchived(m) { return m < CUR_MONTH; }
   function renderTabs() {
-    $("tabs").innerHTML = tabMonths.map(function (m) {
+    var past = tabMonths.filter(isArchived);
+    $("archiveWrap").hidden = !past.length;
+    $("archiveWrap").classList.toggle("active", isArchived(state.month));
+    $("archiveSel").innerHTML = '<option value="">Archive (' + past.length + ")</option>" + past.slice().reverse().map(function (m) {
+      return '<option value="' + m + '"' + (m === state.month ? " selected" : "") + ">" + monthLabel(m, true) +
+        (researched.has(m) ? " · " + showsIn(m).length : "") + "</option>";
+    }).join("");
+    if (isArchived(state.month) && tabMonths.indexOf(state.month) < 0) $("archiveSel").value = "";
+    $("tabs").innerHTML = tabMonths.filter(function (m) { return !isArchived(m); }).map(function (m) {
       var n = showsIn(m).length, r = researched.has(m);
       return '<button class="tab' + (m === state.month ? " active" : "") + (r ? "" : " unresearched") + '" data-m="' + m + '"' +
         (r ? "" : ' title="Not researched yet"') + ">" + monthLabel(m, true) +
         '<span class="n">' + (r ? n : "–") + "</span></button>";
     }).join("");
   }
+  $("archiveSel").addEventListener("change", function () { if (this.value) goTo(this.value); });
   $("tabs").addEventListener("click", function (e) {
     var b = e.target.closest(".tab");
     if (b) goTo(b.dataset.m);
@@ -661,6 +777,7 @@
   function goTo(m) {
     state.month = m;
     state.open.clear();
+    state.showRemoved = false;
     history.replaceState(null, "", "#" + state.region + "/" + m);
     render();
   }
@@ -737,9 +854,15 @@
   function render() {
     renderRegions();
     renderTabs();
-    var month = state.month, all = showsIn(month), isResearched = researched.has(month);
+    var month = state.month, isResearched = researched.has(month);
+    var nRemoved = removedIn(month).length;
+    if (!nRemoved) state.showRemoved = false;
+    var all = state.showRemoved ? removedIn(month) : showsIn(month);
+    $("fRemoved").textContent = "Removed (" + nRemoved + ")";
+    $("fRemoved").classList.toggle("on", state.showRemoved);
+    $("fRemoved").hidden = !nRemoved;
     var body = $("body"), summary = $("summary");
-    $("filters").hidden = !all.length;
+    $("filters").hidden = !all.length && !nRemoved;
     $("exportMonth").disabled = !all.length;
     var cmd = "/research-month " + monthLabel(month);
     var notResearchedBox = '<div class="empty"><h2>Not researched yet</h2>' +
@@ -761,7 +884,8 @@
     var nNew = all.filter(isNew).length, nUpd = all.filter(isUpdated).length;
     var mnote = META.month_notes && META.month_notes[month];
     summary.innerHTML =
-      "<span><b>" + esc(regionLabel(state.region)) + ", " + monthLabel(month) + "</b>: " + all.length + " show" + (all.length === 1 ? "" : "s") +
+      (isArchived(month) ? '<span class="archived-note">Archived: this month has finished</span>' : "") +
+      "<span><b>" + esc(regionLabel(state.region)) + ", " + monthLabel(month) + "</b>: " + all.length + (state.showRemoved ? " removed" : "") + " show" + (all.length === 1 ? "" : "s") +
       (list.length !== all.length ? " (" + list.length + " shown)" : "") + "</span>" +
       '<span><span class="dot" style="background:var(--green)"></span>' + cnt("current") + " this edition</span>" +
       '<span><span class="dot" style="background:var(--amber-dot)"></span>' + cnt("previous") + " last edition</span>" +
@@ -771,7 +895,9 @@
       (mnote ? '<span class="note">' + esc(mnote) + "</span>" : "");
 
     if (!all.length) {
-      body.innerHTML = '<div class="empty"><h2>No qualifying shows found</h2><p>' + esc(monthLabel(month)) +
+      body.innerHTML = nRemoved
+        ? '<div class="empty"><h2>No shows left</h2><p>Every show in ' + esc(monthLabel(month)) + " was removed. Use “Removed (" + nRemoved + ")” to see or restore them.</p></div>"
+        : '<div class="empty"><h2>No qualifying shows found</h2><p>' + esc(monthLabel(month)) +
         " has been researched, but no show met the inclusion rules.</p></div>";
       return;
     }
@@ -783,7 +909,7 @@
     var head = "<thead><tr>" + COLS.map(function (c) {
       var arrow = state.sort.key === c.key ? '<span class="arrow">' + (state.sort.dir > 0 ? "▲" : "▼") + "</span>" : "";
       return '<th data-k="' + c.key + '">' + c.label + arrow + "</th>";
-    }).join("") + "</tr></thead>";
+    }).join("") + '<th class="c-rm"><span class="sr-only">Remove</span></th></tr></thead>';
 
     var rows = list.map(function (s) {
       var open = state.open.has(s.id);
@@ -805,6 +931,8 @@
         : s.has_app === false ? '<span class="app-no">No</span>' : '<span class="app-unk">Unknown</span>';
       var tr = '<tr class="row' + (open ? " open" : "") + (s.status === "cancelled" ? " cancelled" : "") + '" data-id="' + esc(s.id) + '">' +
         '<td class="c-name"><span class="chev">▸</span> <span class="name">' + esc(s.name) + "</span>" + badges +
+          (state.showRemoved ? '<span class="rm-reason">Removed' + (removed[s.id].removed_on ? " " + esc(fmtDate(removed[s.id].removed_on)) : "") +
+            (removed[s.id].reason ? ": " + esc(removed[s.id].reason) : "") + "</span>" : "") +
           (s.amazon_fit === "partial" ? '<span class="badge partial" title="Mixed show: only some halls fit">Partial fit</span>' : "") + "</td>" +
         '<td class="c-loc">' + esc(s.city) + ", " + esc(s.country) + '<div class="venue">' + esc(s.venue) + "</div></td>" +
         '<td class="c-dates">' + esc(fmtRange(s)) + '<div class="days">' + dayCount(s) + "</div></td>" +
@@ -812,8 +940,11 @@
         '<td class="c-sec" title="' + esc((s.sectors || []).join(", ")) + '">' + (s.sectors || []).slice(0, 3).map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") +
           ((s.sectors || []).length > 3 ? '<span class="chip more">+' + (s.sectors.length - 3) + " more</span>" : "") + "</td>" +
         '<td class="c-web">' + link(s.website, hostOf(s.website)) + "</td>" +
-        '<td class="c-app">' + app + "</td></tr>";
-      if (open) tr += '<tr class="details"><td colspan="7">' + details(s) + "</td></tr>";
+        '<td class="c-app">' + app + "</td>" +
+        '<td class="c-rm">' + (state.showRemoved
+          ? '<button class="rm restore" data-restore="' + esc(s.id) + '" title="Put this show back in the calendar">Restore</button>'
+          : '<button class="rm" data-rm="' + esc(s.id) + '" title="Not a fit: remove this show for everyone">✕ Not a fit</button>') + "</td></tr>";
+      if (open) tr += '<tr class="details"><td colspan="8">' + details(s) + "</td></tr>";
       return tr;
     }).join("");
 
@@ -855,6 +986,10 @@
 
   // ---------- interactions ----------
   $("body").addEventListener("click", function (e) {
+    var rmBtn = e.target.closest("[data-rm]");
+    if (rmBtn) { e.stopPropagation(); askRemove(byId(rmBtn.dataset.rm)); return; }
+    var rsBtn = e.target.closest("[data-restore]");
+    if (rsBtn) { e.stopPropagation(); restoreShow(byId(rsBtn.dataset.restore)); return; }
     var exBtn = e.target.closest("[data-ex]");
     if (exBtn) { e.stopPropagation(); showPop(exBtn); return; }
     if (e.target.closest("a")) return;
@@ -872,6 +1007,25 @@
       render();
     }
   });
+
+  function byId(id) { return SHOWS.find(function (x) { return x.id === id; }); }
+  var pending = null;
+  function askRemove(s) {
+    pending = s;
+    $("rmText").textContent = s.name + " will be hidden from the calendar for everyone who uses it. You can restore it from “Removed”.";
+    $("rmReason").value = "";
+    $("rmModal").hidden = false;
+    $("rmReason").focus();
+  }
+  function closeRemove() { $("rmModal").hidden = true; pending = null; }
+  $("rmCancel").addEventListener("click", closeRemove);
+  $("rmModal").addEventListener("click", function (e) { if (e.target === this) closeRemove(); });
+  $("rmOk").addEventListener("click", function () { var s = pending, why = $("rmReason").value.trim(); closeRemove(); if (s) removeShow(s, why); });
+  $("rmReason").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") $("rmOk").click();
+    if (e.key === "Escape") closeRemove();
+  });
+  $("fRemoved").addEventListener("click", function () { state.showRemoved = !state.showRemoved; state.open.clear(); render(); });
 
   var pop = $("pop");
   function showPop(btn) {
