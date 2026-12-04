@@ -23,8 +23,18 @@ lead's email and the step that failed, and move on to the next lead.
 Anything left over from an earlier run's "waiting on approval" list is processed like a new reply.
 
 ## Scope
-- **Skip every lead whose `email_campaign_name` starts with "Rachel -"** — different owner,
-  handled separately. Never touch category, pause state, or block list for these.
+- **Every campaign is in scope, Rachel's included** (changed 2026-12-04, Yoni's decision). Until
+  then, campaigns named "Rachel - ..." were skipped entirely. Now they get the same tagging, pausing
+  and domain blocking as every other campaign.
+- **Who owns what in Pipedrive: decided by the campaign name.**
+  - `email_campaign_name` starts with "Rachel -" → the **lead owner is Rachel, `25102178`**.
+  - Any other campaign → the **lead owner is Yoni, `25109251`**.
+  Wherever this procedure says "the lead owner", use that ID. Everything Step 4 creates for a reply
+  (Organization, Person, Lead, Activity) takes the lead owner as `owner_id`. Exception: a Person,
+  Organization or Lead that **already exists** keeps its current owner. Never reassign an existing
+  record between Yoni and Rachel; only the new Activity goes to the lead owner. (Example: one of
+  Rachel's leads is already in Pipedrive under Yoni → add the activity with `owner_id: 25102178`,
+  leave the person and lead on Yoni.)
 - **Read or unread doesn't matter** (changed 2026-10-22). Process every reply in the window,
   whether or not someone already opened it in SmartLead. Opening a reply clears
   `has_new_unread_email`, and filtering on it meant a reply read by a person before the run was
@@ -38,7 +48,8 @@ body: `{"offset":0,"limit":20,"sortBy":"REPLY_TIME_DESC","filters":{"emailStatus
 Paginate (increase offset by 20) until a page comes back with fewer than 20 replies. Don't stop
 at `total_count`: it can report a single page's worth while more pages exist (a run on
 2026-10-19 stopped at 20 of 69 replies this way).
-Filter out `email_campaign_name` starting with "Rachel -". Do not filter on `has_new_unread_email`.
+Do not filter out any campaign (Rachel's are included since 2026-12-04; see Scope). Do not filter
+on `has_new_unread_email`.
 
 **Overlap window.** Start `replyTimeBetween` 6 hours before the checkpoint, not at it. A reply that
 lands seconds after a checkpoint can otherwise fall between two runs (Shot Scope and Diaspora Co
@@ -137,11 +148,13 @@ If not already present, block the **entire domain** (not just the email):
 POST `${BASE}/leads/add-domain-block-list?api_key=...` body `{"domain_block_list":["<domain>"],"client_id":null}`
 
 ## Step 4 — Pipedrive sync (only for Interested / Follow Up / Meeting Request)
+Use the **lead owner** from Scope for every `owner_id` below: `25102178` (Rachel) when the campaign
+name starts with "Rachel -", else `25109251` (Yoni). Records that already exist keep their owner.
 1. `searchOrganization` by company name → use `org_id` if found, else `addOrganization` with
-   `owner_id: 25109251` (Yoni).
+   `owner_id: <lead owner>`.
 2. `searchPersons` with `term: <email>`, `fields: ["email"]`, `exact_match: true` → use `person_id` if found — this also catches a person already
    created by the Calendly step (Step 5) if they booked before replying — else `addPerson` with
-   first name, last name, email, `org_id`, `owner_id: 25109251` (Yoni). **Omit `job_title`, `notes`, `postal_address`, `im`,
+   first name, last name, email, `org_id`, `owner_id: <lead owner>`. **Omit `job_title`, `notes`, `postal_address`, `im`,
    `birthday`** — these 403 on this account (contact sync isn't enabled). Put that context in the
    Activity note instead.
 3. **Dedup check (fixed 2026-08-28 — Rachel flagged duplicate Pipedrive entries between SmartLead
@@ -154,7 +167,7 @@ POST `${BASE}/leads/add-domain-block-list?api_key=...` body `{"domain_block_list
    booking (Step 5) — reuse the existing `lead_id` (the oldest one, if several) and skip straight to
    `addActivity` below; do not call `addLead` again. Otherwise
    `addLead`: `title`: "<Category> - {name}", `person_id`, `organization_id` (if any),
-   `owner_id: 25109251` (Yoni). One Person, one Lead per email address, regardless of which flow
+   `owner_id: <lead owner>`. One Person, one Lead per email address, regardless of which flow
    (SmartLead or Calendly) got there first — SmartLead is the canonical source, so never create a
    second Lead for someone who already has one.
 4. **Activity dedup (added 2026-10-16).** `getActivities` with `lead_id` (or `person_id` if the lead
@@ -175,7 +188,9 @@ POST `${BASE}/leads/add-domain-block-list?api_key=...` body `{"domain_block_list
    - `participants`: `[{ "person_id": <id>, "primary": true }]` — **never** pass `person_id` at
      the top level, it's read-only and 400s.
    - `lead_id`: the id from step 3 above — link the activity to the **lead**, not just the person
-   - `owner_id`: **25109251 (Yoni)** — fixed 2026-09-14. `26939288` is Eikko (this automation's own
+   - `owner_id`: **the lead owner** (2026-12-04): `25102178` (Rachel) for a "Rachel -" campaign,
+     else `25109251` (Yoni). This applies even when the Person or Lead already exists under the
+     other owner: the activity is for whoever owns the campaign. History: Yoni since 2026-09-14. `26939288` is Eikko (this automation's own
      API identity — it's also permanently baked into every record's immutable `creator_user_id`
      field no matter what `owner_id` is set to, so don't mistake that field for the assignee). Every
      Activity this automation had ever created was wrongly left on Eikko as owner until this fix;
@@ -183,7 +198,8 @@ POST `${BASE}/leads/add-domain-block-list?api_key=...` body `{"domain_block_list
      **As of 2026-09-21 the same applies to every record this automation creates:** `addOrganization`,
      `addPerson` and `addLead` in Step 4 and Step 5 all take `owner_id: 25109251` too, so the whole
      Org → Person → Lead → Activity chain lands on Yoni (per Yoni's decision 2026-09-21; the earlier
-     "Activities only" scope is superseded). Never create anything with `owner_id: 26939288`.
+     "Activities only" scope is superseded). Since 2026-12-04, "Yoni" in that rule means "the lead
+     owner" (Rachel for her campaigns). Never create anything with `owner_id: 26939288`.
    - `due_date`: today, ISO date
 
 ## Step 5 — Calendly → Pipedrive upsert (verified 2026-08-19; dedup 2026-08-28; upsert 2026-10-16)
@@ -211,18 +227,22 @@ first hit:
 1. **Update the person** (`updatePerson`): add the booking email to `emails` if it isn't on the record
    (keep the existing primary), add the phone to `phones` if given and missing, and set `org_id` if
    the person has none and the company is known (search the org first; create it with
-   `owner_id: 25109251` only if missing). If the person's `owner_id` isn't `25109251`, set it to
-   `25109251`. Never overwrite a name, email or phone that's already there. Omit `job_title`,
+   `owner_id: 25109251` only if missing). If the person's `owner_id` is `25102178` (Rachel), leave
+   it: she keeps her contacts (2026-12-04). Any other owner that isn't `25109251` (for example
+   26939288, Eikko) gets set to `25109251`. Never overwrite a name, email or phone that's already there. Omit `job_title`,
    `notes`, `postal_address`, `im` and `birthday`: they 403 on this account.
 2. **Find the lead** with `getLeads` and `person_id`, **not** `searchLeads` by name (company-titled
    leads like "Herbacin" don't match a name search; that produced 7 duplicate "Calendly Booking"
    leads on 2026-09-09). If one or more exist, reuse the oldest `lead_id`, and `updateLead` its
-   `owner_id` to `25109251` if it's on someone else. SmartLead is the canonical source: someone who
+   `owner_id` to `25109251` if it's on someone other than Yoni or Rachel (leave Rachel's leads with
+   her). SmartLead is the canonical source: someone who
    already has a SmartLead-sourced Lead never gets a second "Calendly Booking" Lead. Only if no lead
    exists, `addLead` as in B.3.
 3. **Upsert the meeting activity**: `getActivities` with `lead_id` and `done: false` (repeat with
    `person_id` in case it was never linked to the lead), and look for an open `type: "meeting"`
    activity whose subject starts with "Calendly Booking".
+   The meeting activity's owner (new or updated): **Rachel `25102178` if the person is hers, else
+   Yoni `25109251`**.
    - **"New Event:"**: one already exists for the same date and time → re-seen email, change
      nothing. One exists for a different date → `updateActivity` it to the new date/time and append
      "Rebooked <today> via Calendly" to its note. None → `addActivity` as in B.4.
@@ -246,7 +266,9 @@ first hit:
    type, local start time and time zone, additional guests and the booking-form answers.
 5. Log `pipedrive_action` as `"created"`.
 
-Everything this step creates or updates is owned by **25109251 (Yoni)**. Never assign anything to
+Everything this step creates is owned by **25109251 (Yoni)**: Calendly bookings come to Yoni's
+calendar. The one exception (2026-12-04): a contact that already exists in Pipedrive under Rachel
+(`25102178`) stays hers, and its meeting activity goes to her. Never assign anything to
 26939288 (Eikko, the automation's own API identity, which stays as the immutable `creator_user_id`).
 
 ### C. Both A and B
@@ -272,12 +294,12 @@ row if it doesn't exist yet). Columns, in order:
 - `reply_excerpt`: the inbound reply body, HTML-stripped, collapsed to one line, truncated to 200
   chars. Escape commas/quotes properly for CSV (wrap the field in double quotes, double any
   embedded quotes).
-Skip logging leads you filtered out (Rachel campaigns, and already-tagged leads that needed no action) — the log is for actions
+Skip logging already-tagged leads that needed no action — the log is for actions
 taken, not everything scanned.
 
 ## Step 8 — Report
-One-paragraph summary: replies pulled, how many skipped (Rachel campaigns), how many per category,
-deals/persons created or updated in Pipedrive, domains blocked, any Calendly bookings synced, any
+One-paragraph summary: replies pulled, how many were from Rachel's campaigns vs Yoni's, how many per category,
+deals/persons created or updated in Pipedrive (split by owner: Yoni vs Rachel), domains blocked, any Calendly bookings synced, any
 errors (403s, unexpected payload shapes, etc. — call these out, don't silently swallow them). Also
 call out how many `reused-lead` dedup hits happened this run (a SmartLead reply and a Calendly
 booking resolving to the same existing Lead) — that's the duplicate-prevention check working, worth
