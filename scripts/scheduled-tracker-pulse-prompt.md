@@ -41,8 +41,14 @@ Results too large to read inline get saved to files: process them with node or j
 
 ## 3. Gmail
 Load `mcp__Gmail__search_threads` and `mcp__Gmail__get_thread`. Rachel's outreach threads are the
-ones under the labels listed below (the SIAL outreach and the other 2026 show outreach).
-GMAIL_LABELS_PLACEHOLDER
+ones found by these searches. Search returns at most 50 threads and ignores page tokens, so split
+each search by date range (`after:` / `before:` a week at a time) until every window returns
+fewer than 50.
+- SIAL outreach: `label:SIAL`
+- Other 2026-show outreach (no label): `subject:"on Amazon US: what we're seeing since"`
+- Trade show reps: `label:"Trade Show Representatives"` (report a rep's unanswered email in the
+  Gmail waiting list, with Where = "Rep")
+Ignore auto-replies and out-of-office messages, and ignore calendar notifications.
 - **awaiting**: threads where the latest message is from the brand, not from Rachel.
 - **needs follow-up**: threads where Rachel sent the last message 7+ days ago with no reply,
   and fewer than 3 messages from Rachel in the thread.
