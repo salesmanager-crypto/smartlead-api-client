@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Tracker</title>
+<meta name="claude:search" content="A work tracker that groups tasks into projects, with a daily checklist and live figures at the top. Each trade show moves through stages from research to cards invoiced, with exhibitor counts checked against a threshold. Laid out like a Swiss railway timetable: white page, black type, large numerals and signal-red highlights. Also called a project board, to-do dashboard or task list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a daily operations sheet, dense and exact
+   IDEA a Swiss railway timetable: each project is a line, each task a departure
+   PICTURE the Today board: big hanging numerals for what is waiting, beside the daily checklist
+   COLOUR white, black, signal red #e4002b for what needs action, one grey
+   TYPE Archivo wide 800 for titles and numerals, Archivo for text
+   LAYOUT laptop: Today board across the top, then projects as full-width bands; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#5f5f5f,#a3a3a3);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f4f4f4,#181818);--red:light-dark(#e4002b,#ff3b55);--redsoft:light-dark(#fde6ea,#3a0d15);--ok:light-dark(#11703c,#4fd18a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,48px) max(4vw,16px);border-top:4px solid var(--ink)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.num{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,48px);margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin:0;text-wrap:balance}
+h3{font-size:17px;margin:0 0 8px;font-weight:700}
+.sub{color:var(--mut);margin:6px 0 0;max-width:70ch}
+a{color:inherit;text-underline-offset:3px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(4vw,16px)}
+.nav a{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:4px}
+.nav a:hover{background:var(--soft)}
+.nav b{color:var(--red);font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+.status{font-size:14px;color:var(--mut)}
+.status.warn{color:var(--red)}
+.today{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:860px){.today{grid-template-columns:minmax(0,1fr)}}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));border-top:2px solid var(--ink)}
+.met{padding:12px 14px 14px 0;border-bottom:1px solid var(--line)}
+.met .num{font-size:clamp(40px,6vw,64px);font-variant-numeric:tabular-nums}
+.met.hot .num{color:var(--red)}
+.met .lab{font-weight:600;font-size:15px;line-height:1.3}
+.met .note{font-size:13px;color:var(--mut)}
+.stamp{font-size:13px;color:var(--mut);margin-top:10px}
+.check{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.check li{border-bottom:1px solid var(--line)}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:11px 0;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--red);flex:none;margin:1px 0 0}
+.check .done span{text-decoration:line-through;color:var(--mut)}
+.check small{display:block;color:var(--mut);font-size:13px}
+details.lists{margin-top:18px;border-top:1px solid var(--line)}
+details.lists>summary,details.more>summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
+.proj-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end;margin-bottom:16px}
+.tally{font-size:14px;color:var(--mut);text-align:right}
+.tally b{font-size:28px;color:var(--ink);font-stretch:112%;display:block;line-height:1}
+.tasks{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.task{border-bottom:1px solid var(--line);display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 10px;align-items:start}
+.task>input[type=checkbox]{margin-top:11px}
+.task>details>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;cursor:pointer}
+.task>details>summary::-webkit-details-marker{display:none}
+.task input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);margin:1px 0 0}
+.task .t{font-weight:600}
+.task.done .t{text-decoration:line-through;color:var(--mut);font-weight:400}
+.task .meta{font-size:13px;color:var(--mut)}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:3px;border:1px solid var(--line);white-space:nowrap}
+.pill.now{background:var(--red);color:#fff;border-color:var(--red)}
+.pill.doing{border-color:var(--ink)}
+.pill.waiting{border-style:dashed}
+.pill.over{color:var(--red);border-color:var(--red)}
+.edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;padding:0 0 14px}
+.edit .wide{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;min-height:44px}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:4px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.ghost:hover{border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{font-size:14px;font-weight:600;min-height:40px;padding:6px 12px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.funnel{display:grid;gap:4px;margin:4px 0 18px}
+.fr{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.fr .bar{height:14px;background:var(--soft)}
+.fr .bar i{display:block;height:100%;background:var(--ink)}
+.fr .bar i.r{background:var(--red)}
+.fr .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.shows input,.shows select{min-height:38px;padding:4px 6px;font-size:14px}
+.shows input.us{width:5.5em;text-align:right}
+.shows input.rep{width:8em}
+.shows select{max-width:11em}
+.q{font-size:12px;font-weight:700;color:var(--red)}
+.below{font-size:12px;color:var(--mut)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:0 24px}
+.links a{display:block;padding:12px 0;border-bottom:1px solid var(--line);font-weight:600;text-decoration:none}
+.links a small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.empty{color:var(--mut);padding:12px 0;font-size:14px}
+.inline{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);font-weight:600}
+.inline input{width:6em}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.proj-head{grid-template-columns:minmax(0,1fr)}.tally{text-align:left}.fr{grid-template-columns:7.5em minmax(0,1fr) 2.5em}
+.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);font-weight:600;text-align:left}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.met .num{transition:color .3s}}
+</style></head><body>
+
+<nav class="nav" id="nav" aria-label="Sections"></nav>
+
+<section class="band" id="today" style="border-top:0">
+<div class="wrap">
+  <div class="top">
+    <div><h1>Project Tracker</h1><p class="sub" id="dateline">Today’s queue, then every project.</p></div>
+    <div class="status" id="status" role="status">Connecting to saved data…</div>
+  </div>
+  <div class="today">
+    <div>
+      <h3>Waiting on you</h3>
+      <div class="board" id="board"><div class="empty">No figures yet. The morning scan fills these in.</div></div>
+      <div class="stamp" id="stamp"></div>
+      <div id="pulseLists"></div>
+    </div>
+    <div>
+      <h3>Daily routine <span class="status" id="routineCount"></span></h3>
+      <ul class="check" id="routine"></ul>
+      <h3 style="margin-top:22px">Focus now</h3>
+      <ul class="tasks" id="focus"></ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<div id="projects"></div>
+
+<section class="band" id="links">
+<div class="wrap">
+  <h2>Related pages</h2>
+  <p class="sub">Your existing trackers. This page links to them rather than copying them.</p>
+  <div class="links" style="margin-top:14px">
+    <a href="https://claude.ai/artifact/HCqXukQWiGWNbW2hHF7SPS">Trade Show Calendar<small>Every EU/UK and South America show, with exhibitor figures</small></a>
+    <a href="https://claude.ai/artifact/X14ZTr843FRBKyeYm7U9Dw">Warm Replies<small>Smartlead replies waiting on you</small></a>
+    <a href="https://claude.ai/artifact/H5CpALs5HAo8mD8ckz58PU">Command Center<small>Campaign stats, sync gaps, team activities</small></a>
+    <a href="https://claude.ai/artifact/J4LLGwrxRUiV7sYvjfeDRn">Overdue Desk<small>Overdue Pipedrive activities</small></a>
+    <a href="https://claude.ai/artifact/AkwZfXchrvK1VZvUwcvFaX">Task Desk<small>Suggested replies and drafts per task</small></a>
+    <a href="https://claude.ai/artifact/MvLKLvzwGxNDBYqHzK5Bq8">Amazon Market Lookup<small>Category and brand figures for pamphlets</small></a>
+  </div>
+</div>
+</section>
+
+<script>
+{
+const PROJECTS=[
+ {id:"expos-eu",name:"EU & UK expos",blurb:"Pick the shows worth attending (at least the threshold of exhibitors selling in the US), staff them with reps, book, and send reps with tailored flyers.",shows:"EU"},
+ {id:"expos-sa",name:"Brazil & South America shows",blurb:"Shows you could attend in person while you are in Brazil.",shows:"SA"},
+ {id:"sl-inbox",name:"Smartlead inbox",blurb:"Reply to everyone waiting in RACHEL-tagged campaigns, and log every positive reply in Pipedrive with a task."},
+ {id:"sl-campaigns",name:"Smartlead campaigns",blurb:"Keep campaigns running: brands from 2026 shows with no Amazon US sales and no US presence."},
+ {id:"gmail",name:"Gmail outreach",blurb:"SIAL and other 2026 show outreach: answer replies, send follow-ups, finish the Amazon US list, then brands with a US presence but not on Amazon."},
+ {id:"reengage",name:"Re-engagement",blurb:"People who showed interest up to October 2026 and then went quiet (not those who said no)."}
+];
+const STAGES={EU:["Not started","Researched","Count done","Go","No-go","Rep assigned","Booked","Flyers ready","Attended","Cards invoiced"],
+ SA:["Considering","Going","Skip","Pass booked","Travel booked","Attended"]};
+const ROUTINE=[
+ {id:"sl-replies",t:"Answer new Smartlead replies",s:"RACHEL-tagged campaigns, oldest first"},
+ {id:"sl-pipedrive",t:"Log positive replies in Pipedrive",s:"Lead plus a follow-up task for each"},
+ {id:"gm-replies",t:"Answer Gmail replies",s:"SIAL and other show outreach"},
+ {id:"gm-follow",t:"Send due Gmail follow-ups",s:"Threads quiet for 7+ days"},
+ {id:"pd-overdue",t:"Clear today’s Pipedrive activities",s:"Overdue and due today"}
+];
+const ST={todo:"To do",doing:"Doing",waiting:"Waiting",done:"Done"};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const now=new Date();
+const TODAY=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+const fmtD=s=>{if(!s)return"";const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{day:"numeric",month:"short"})};
+const safeUrl=u=>typeof u==="string"&&u.startsWith("https://")?u:null;
+
+let db=null,canWrite=true,loaded=false;
+const S={tasks:[],shows:[],pulse:null,settings:{threshold:200,reps:[]},today:{}};
+const ui={month:{EU:"2027-01",SA:"all"},qual:false,open:new Set()};
+try{ui.month=Object.assign(ui.month,JSON.parse(localStorage.getItem("pt-month")||"{}"))}catch(e){}
+
+$("#dateline").textContent=now.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})+". Today’s queue, then every project.";
+
+function setStatus(t,warn){const el=$("#status");el.textContent=t;el.classList.toggle("warn",!!warn)}
+
+function sortTasks(a,b){const da=a.status==="done",dbb=b.status==="done";if(da!==dbb)return da?1:-1;
+ const pa=a.priority==="now"?0:1,pb=b.priority==="now"?0:1;if(pa!==pb)return pa-pb;
+ const xa=a.due||"9999",xb=b.due||"9999";if(xa!==xb)return xa<xb?-1:1;return (a.order||0)-(b.order||0)}
+
+function taskRow(t){
+ const over=t.due&&t.due<TODAY&&t.status!=="done";
+ const pills=[t.priority==="now"&&t.status!=="done"?'<span class="pill now">Now</span>':"",
+  t.status==="doing"?'<span class="pill doing">Doing</span>':"",t.status==="waiting"?'<span class="pill waiting">Waiting</span>':"",
+  t.due?`<span class="pill${over?" over":""}">${over?"Overdue · ":"Due "}${esc(fmtD(t.due))}</span>`:""].join("");
+ const open=ui.open.has(t.id)?" open":"";
+ return `<li class="task${t.status==="done"?" done":""}" data-id="${esc(t.id)}"><input type="checkbox" data-act="toggle" aria-label="Mark done: ${esc(t.title)}" ${t.status==="done"?"checked":""}><details${open}><summary>
+ <span><span class="t">${esc(t.title)}</span>${t.note?`<span class="meta"><br>${esc(t.note.length>140?t.note.slice(0,140)+"…":t.note)}</span>`:""}</span>
+ <span class="row" style="justify-content:flex-end">${pills}</span></summary>
+ <div class="edit">
+  <label class="f wide">Task<input data-f="title" value="${esc(t.title)}"></label>
+  <label class="f">Status<select data-f="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${t.status===k?" selected":""}>${v}</option>`).join("")}</select></label>
+  <label class="f">Priority<select data-f="priority"><option value="now"${t.priority==="now"?" selected":""}>Now</option><option value="next"${t.priority!=="now"&&t.priority!=="later"?" selected":""}>Next</option><option value="later"${t.priority==="later"?" selected":""}>Later</option></select></label>
+  <label class="f">Due<input type="date" data-f="due" value="${esc(t.due||"")}"></label>
+  <label class="f wide">Notes<textarea data-f="note">${esc(t.note||"")}</textarea></label>
+  <div class="row wide"><button data-act="save">Save</button><button class="ghost" data-act="del">Delete</button></div>
+ </div></details></li>`}
+
+function showsBlock(p){
+ const reg=p.shows,stages=STAGES[reg],th=Number(S.settings.threshold)||200;
+ const all=S.shows.filter(s=>s.region===reg).sort((a,b)=>(a.start||a.month||"").localeCompare(b.start||b.month||""));
+ const months=[...new Set(all.map(s=>s.month).filter(Boolean))].sort();
+ const m=ui.month[reg];
+ let list=m==="all"?all:all.filter(s=>s.month===m);
+ if(reg==="EU"&&ui.qual)list=list.filter(s=>Number(s.us)>=th);
+ const counts=stages.map(st=>all.filter(s=>(s.stage||stages[0])===st).length),max=Math.max(1,...counts);
+ const funnel=`<div class="funnel" aria-label="Shows by stage">${stages.map((st,i)=>`<div class="fr"><span>${esc(st)}</span><span class="bar"><i class="${/Go$|Going/.test(st)?"r":""}" style="width:${counts[i]/max*100}%"></i></span><span class="v">${counts[i]}</span></div>`).join("")}</div>`;
+ const mname=k=>{const[y,mm]=k.split("-").map(Number);return new Date(y,mm-1,1).toLocaleDateString(undefined,{month:"short",year:"2-digit"})};
+ const chips=`<div class="chips" role="group" aria-label="Month">${["all",...months].map(k=>`<button class="chip" data-act="month" data-reg="${reg}" data-m="${esc(k)}" aria-pressed="${m===k}">${k==="all"?"All months":esc(mname(k))}</button>`).join("")}
+ ${reg==="EU"?`<button class="chip" data-act="qual" aria-pressed="${ui.qual}">Qualifying only</button>`:""}</div>`;
+ const reps=(S.settings.reps||[]).map(r=>`<option value="${esc(r)}">`).join("");
+ const rows=list.map(s=>{const us=s.us===null||s.us===undefined||s.us===""?"":Number(s.us);
+  const verdict=reg!=="EU"||us===""?"":us>=th?'<div class="q">Qualifies</div>':'<div class="below">Below threshold</div>';
+  const url=safeUrl(s.website);
+  return `<tr data-show="${esc(s.id)}"><td class="d" data-l="Dates">${esc(fmtD(s.start))}${s.end&&s.end!==s.start?"–"+esc(fmtD(s.end)):""}${s.start?"":"Dates TBC"}</td>
+  <td data-l="Show">${url?`<a href="${esc(url)}">${esc(s.name)}</a>`:esc(s.name)}<div class="below">${esc(s.city)}, ${esc(s.country)}</div></td>
+  <td class="n" data-l="Exhibitors">${s.exhibitors?esc(Number(s.exhibitors).toLocaleString()):"–"}</td>
+  ${reg==="EU"?`<td class="n" data-l="Selling in US"><input class="us" inputmode="numeric" data-sf="us" value="${esc(us)}" aria-label="Exhibitors selling in the US">${verdict}</td>`:""}
+  <td data-l="Stage"><select data-sf="stage" aria-label="Stage">${stages.map(st=>`<option${(s.stage||stages[0])===st?" selected":""}>${esc(st)}</option>`).join("")}</select></td>
+  ${reg==="EU"?`<td data-l="Rep"><input class="rep" list="reps" data-sf="rep" value="${esc(s.rep||"")}" aria-label="Rep"></td>`:""}
+  <td data-l="Note"><input data-sf="note" value="${esc(s.note||"")}" aria-label="Note" style="width:100%;min-width:9em"></td></tr>`}).join("");
+ return `<h3 style="margin-top:28px">${reg==="EU"?"Show pipeline":"Shows to consider"}</h3>
+ ${reg==="EU"?`<div class="inline" style="margin-bottom:12px"><label for="th">Qualifies at</label><input id="th" inputmode="numeric" data-act="threshold" value="${esc(th)}"> exhibitors selling in the US</div>`:""}
+ ${funnel}${chips}<datalist id="reps">${reps}</datalist>
+ <div class="scroll"><table class="shows stack"><thead><tr><th>Dates</th><th>Show</th><th class="n">Exhibitors</th>${reg==="EU"?'<th class="n">Selling in US</th>':""}<th>Stage</th>${reg==="EU"?"<th>Rep</th>":""}<th>Note</th></tr></thead>
+ <tbody>${rows||`<tr><td colspan="7" class="empty">No shows for this filter.</td></tr>`}</tbody></table></div>`}
+
+function render(){
+ const tasks=S.tasks.slice().sort(sortTasks);
+ // nav
+ $("#nav").innerHTML=`<a href="#today">Today</a>`+PROJECTS.map(p=>{const n=tasks.filter(t=>t.project===p.id&&t.status!=="done").length;return `<a href="#${p.id}">${esc(p.name)} <b>${n||""}</b></a>`}).join("")+`<a href="#links">Related</a>`;
+ // pulse
+ const pu=S.pulse;
+ if(pu&&Array.isArray(pu.metrics)&&pu.metrics.length){
+  $("#board").innerHTML=pu.metrics.map(m=>{const v=Number(m.value);const u=safeUrl(m.link);return `<div class="met${v>0&&m.hot!==false?" hot":""}"><div class="num">${isFinite(v)?esc(v):"–"}</div><div class="lab">${u?`<a href="${esc(u)}">${esc(m.label)}</a>`:esc(m.label)}</div>${m.note?`<div class="note">${esc(m.note)}</div>`:""}</div>`}).join("");
+  const d=pu.updated?new Date(pu.updated):null;
+  $("#stamp").textContent=d&&!isNaN(d)?"Updated "+d.toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+(pu.source?" · "+pu.source:""):"";
+  $("#pulseLists").innerHTML=(pu.lists||[]).map(l=>`<details class="lists"><summary>${esc(l.title)} (${(l.rows||[]).length})</summary><div class="scroll"><table class="stack"><thead><tr>${(l.cols||[]).map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${(l.rows||[]).map(r=>`<tr>${r.map((c,i)=>`<td data-l="${esc((l.cols||[])[i])}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`).join("");
+ }
+ // routine
+ const done=S.today.done||{};
+ $("#routine").innerHTML=ROUTINE.map(r=>`<li><label class="${done[r.id]?"done":""}"><input type="checkbox" data-act="routine" data-r="${r.id}" ${done[r.id]?"checked":""}><span>${esc(r.t)}<small>${esc(r.s)}</small></span></label></li>`).join("");
+ $("#routineCount").textContent=`${ROUTINE.filter(r=>done[r.id]).length} of ${ROUTINE.length} done`;
+ // focus
+ const focus=tasks.filter(t=>t.status!=="done"&&(t.priority==="now"||(t.due&&t.due<=TODAY)));
+ $("#focus").innerHTML=focus.length?focus.slice(0,8).map(taskRow).join(""):`<li class="empty">${loaded?"Nothing marked Now. Set a task’s priority to Now to pin it here.":"Loading…"}</li>`;
+ // projects
+ $("#projects").innerHTML=PROJECTS.map(p=>{const pt=tasks.filter(t=>t.project===p.id);const open=pt.filter(t=>t.status!=="done").length;
+  const showOpen=ui.open.has("done-"+p.id);
+  const live=pt.filter(t=>t.status!=="done"),fin=pt.filter(t=>t.status==="done");
+  return `<section class="band" id="${p.id}"><div class="wrap"><div class="proj-head"><div><h2>${esc(p.name)}</h2><p class="sub">${esc(p.blurb)}</p></div><div class="tally"><b>${open}</b>open of ${pt.length}</div></div>
+  <ul class="tasks">${live.map(taskRow).join("")||`<li class="empty">${loaded?"No open tasks.":"Loading…"}</li>`}</ul>
+  ${fin.length?`<details class="more" data-more="${p.id}"${showOpen?" open":""}><summary>Done (${fin.length})</summary><ul class="tasks">${fin.map(taskRow).join("")}</ul></details>`:""}
+  <form class="add" data-proj="${p.id}"><input name="t" placeholder="Add a task to ${esc(p.name)}" aria-label="New task"><button>Add</button></form>
+  ${p.shows?showsBlock(p):""}</div></section>`}).join("");
+ if(!canWrite)document.querySelectorAll("#projects input,#projects select,#projects textarea,#projects button,#routine input,#focus input").forEach(e=>e.disabled=true);
+}
+
+async function write(fn,label){if(!db){setStatus("Saved data isn’t available in this view, so changes can’t be kept.",true);return}
+ try{setStatus("Saving…");await fn();setStatus("Saved")}catch(e){
+  if(e&&e.code==="invalid_argument"){canWrite=false;setStatus("You can view this page but not change it.",true);render()}
+  else setStatus("Couldn’t save "+(label||"that")+". Try again.",true)}}
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;const act=b.dataset.act;
+ if(act==="toggle"){const id=b.closest(".task").dataset.id;const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  const st=b.checked?"done":"todo";write(()=>db.doc("tasks/"+id).update({status:st,doneOn:st==="done"?TODAY:null}),"the task")}
+ if(act==="save"){e.preventDefault();const li=b.closest(".task"),id=li.dataset.id,patch={};li.querySelectorAll("[data-f]").forEach(f=>patch[f.dataset.f]=f.value.trim());
+  if(!patch.title)return;if(patch.status==="done")patch.doneOn=TODAY;ui.open.delete(id);write(()=>db.doc("tasks/"+id).update(patch),"the task")}
+ if(act==="del"){e.preventDefault();const li=b.closest(".task"),id=li.dataset.id;
+  if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Click again to delete";return}
+  write(()=>db.doc("tasks/"+id).delete(),"the delete")}
+ if(act==="month"){ui.month[b.dataset.reg]=b.dataset.m;try{localStorage.setItem("pt-month",JSON.stringify(ui.month))}catch(x){}render()}
+ if(act==="qual"){ui.qual=!ui.qual;render()}
+});
+document.addEventListener("change",e=>{
+ const el=e.target;
+ if(el.dataset.act==="routine"){const next=Object.assign({},S.today.done||{});next[el.dataset.r]=el.checked;
+  write(()=>db.doc("days/"+TODAY).set({done:next,date:TODAY}),"the checklist")}
+ if(el.dataset.act==="threshold"){const v=parseInt(el.value,10);if(v>0)write(()=>db.doc("settings/main").update({threshold:v}),"the threshold")}
+ if(el.dataset.sf){const tr=el.closest("tr"),id=tr.dataset.show,f=el.dataset.sf;let v=el.value.trim();
+  if(f==="us")v=v===""?null:parseInt(v.replace(/[^0-9]/g,""),10);
+  if(f==="us"&&v!==null&&isNaN(v))return;
+  write(()=>db.doc("shows/"+id).update({[f]:v}),"the show")}
+});
+document.addEventListener("toggle",e=>{const d=e.target;if(d.tagName!=="DETAILS")return;
+ const li=d.closest(".task");if(li&&d.parentElement===li){d.open?ui.open.add(li.dataset.id):ui.open.delete(li.dataset.id)}
+ if(d.dataset.more){d.open?ui.open.add("done-"+d.dataset.more):ui.open.delete("done-"+d.dataset.more)}},true);
+document.addEventListener("submit",e=>{const f=e.target.closest("form.add");if(!f)return;e.preventDefault();
+ const t=f.t.value.trim();if(!t||!db)return;f.t.value="";
+ const ref=db.collection("tasks").doc();
+ write(()=>ref.set({project:f.dataset.proj,title:t,status:"todo",priority:"next",due:"",note:"",order:Date.now(),created:TODAY}),"the new task")});
+
+render();
+
+(async()=>{
+ const timer=setTimeout(()=>{if(!loaded)setStatus("Saved data can’t be reached yet. Showing what’s loaded so far.",true)},10000);
+ try{db=await (window.claude&&window.claude.use?window.claude.use("db"):null)}catch(e){db=null}
+ if(!db){clearTimeout(timer);setStatus("Saved data isn’t available in this view. Open the page on claude.ai while signed in.",true);return}
+ try{const u=await window.claude.use("user");if(u&&u.can){const c=await u.can("data.write");if(c===false)canWrite=false}}catch(e){}
+ const err=e=>{clearTimeout(timer);setStatus("Lost the connection to saved data. Reload the page to reconnect.",true)};
+ const live=snap=>{if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);setStatus(canWrite?"All changes saved":"View only")}render()};
+ db.collection("tasks").onSnapshot(s=>{S.tasks=s.docs.map(d=>Object.assign({id:d.id},d.data()));live(s)},err);
+ db.collection("shows").onSnapshot(s=>{S.shows=s.docs.map(d=>Object.assign({id:d.id},d.data()));live(s)},err);
+ db.doc("pulse/latest").onSnapshot(s=>{S.pulse=s.exists?s.data():null;render()},err);
+ db.doc("settings/main").onSnapshot(s=>{if(s.exists)S.settings=Object.assign({threshold:200,reps:[]},s.data());render()},err);
+ db.doc("days/"+TODAY).onSnapshot(s=>{S.today=s.exists?s.data():{};render()},err);
+})();
+}
+</script>
+</body></html>
