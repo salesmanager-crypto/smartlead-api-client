@@ -69,9 +69,12 @@ export class SmartleadClient {
       const data = text ? safeJsonParse(text) : null;
 
       if (!res.ok) {
+        // Never put the API key in errors: callers and logs print them.
+        const safeUrl = new URL(url);
+        safeUrl.searchParams.set("api_key", "REDACTED");
         throw new SmartleadError(
           `Smartlead API ${method} ${path} failed: ${res.status} ${res.statusText}`,
-          { status: res.status, body: data ?? text, url: url.toString(), method }
+          { status: res.status, body: data ?? text, url: safeUrl.toString(), method }
         );
       }
       return data;
