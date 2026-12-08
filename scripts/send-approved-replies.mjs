@@ -29,8 +29,14 @@ for (const it of items) {
     if (!last) throw new Error("no message history to reply to");
     // If the lead replied again since the draft was written, don't send a stale answer.
     const lastLead = [...msgs].reverse().find((m) => m.type === "REPLY");
-    if (it.leadLastReply && lastLead && new Date(lastLead.time) > new Date(it.leadLastReply)) {
+    // Compare by day: leadLastReply may be a bare date (YYYY-MM-DD).
+    if (it.leadLastReply && lastLead && String(lastLead.time).slice(0, 10) > String(it.leadLastReply).slice(0, 10)) {
       throw new Error("lead wrote again since this draft was prepared; re-check before sending");
+    }
+    // If someone already answered after the lead's last message, don't double-reply.
+    const lastAny = msgs[msgs.length - 1];
+    if (lastLead && lastAny && lastAny.type === "SENT" && new Date(lastAny.time) > new Date(lastLead.time)) {
+      throw new Error("already answered in Smartlead since the lead's last message");
     }
     const payload = {
       email_stats_id: last.stats_id,
