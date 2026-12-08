@@ -1,5 +1,5 @@
 {
-  "pulledAt": "2026-12-07T22:58:43.578Z",
+  "pulledAt": "2026-12-08T21:28:12.561Z",
   "primaryCampaignId": 561604,
   "linkedin": {
     "campaigns": 1,
@@ -8,18 +8,18 @@
     "started": "2026-08-20",
     "listName": "Global Brands 4",
     "senders": 2,
-    "leads": 1985,
-    "processed": 1864,
-    "pending": 121,
-    "connectionsSent": 1659,
-    "accepted": 232,
-    "connNone": 205,
-    "messagesSent": 246,
-    "replies": 48,
-    "inSequence": 109,
-    "pendingInBatch": 42,
-    "failed": 163,
-    "finished": 1550
+    "leads": 1983,
+    "processed": 1914,
+    "pending": 69,
+    "connectionsSent": 1686,
+    "accepted": 236,
+    "connNone": 228,
+    "messagesSent": 250,
+    "replies": 49,
+    "inSequence": 108,
+    "pendingInBatch": 55,
+    "failed": 173,
+    "finished": 1578
   },
   "campaigns": [
     {
@@ -29,18 +29,18 @@
       "started": "2026-08-20",
       "listName": "Global Brands 4",
       "senders": 2,
-      "leads": 1985,
-      "processed": 1864,
-      "pending": 121,
-      "connectionsSent": 1659,
-      "accepted": 232,
-      "connNone": 205,
-      "messagesSent": 246,
-      "replies": 48,
-      "inSequence": 109,
-      "pendingInBatch": 42,
-      "failed": 163,
-      "finished": 1550
+      "leads": 1983,
+      "processed": 1914,
+      "pending": 69,
+      "connectionsSent": 1686,
+      "accepted": 236,
+      "connNone": 228,
+      "messagesSent": 250,
+      "replies": 49,
+      "inSequence": 108,
+      "pendingInBatch": 55,
+      "failed": 173,
+      "finished": 1578
     }
   ]
 }
