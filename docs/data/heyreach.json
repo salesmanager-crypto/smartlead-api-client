@@ -1,5 +1,5 @@
 {
-  "pulledAt": "2026-12-13T01:16:43.920Z",
+  "pulledAt": "2026-12-14T01:03:19.250Z",
   "primaryCampaignId": 561604,
   "linkedin": {
     "campaigns": 1,
@@ -12,14 +12,14 @@
     "processed": 1969,
     "pending": 12,
     "connectionsSent": 1738,
-    "accepted": 242,
+    "accepted": 243,
     "connNone": 231,
-    "messagesSent": 256,
+    "messagesSent": 257,
     "replies": 50,
-    "inSequence": 129,
+    "inSequence": 105,
     "pendingInBatch": 54,
     "failed": 177,
-    "finished": 1609
+    "finished": 1633
   },
   "campaigns": [
     {
@@ -33,14 +33,14 @@
       "processed": 1969,
       "pending": 12,
       "connectionsSent": 1738,
-      "accepted": 242,
+      "accepted": 243,
       "connNone": 231,
-      "messagesSent": 256,
+      "messagesSent": 257,
       "replies": 50,
-      "inSequence": 129,
+      "inSequence": 105,
       "pendingInBatch": 54,
       "failed": 177,
-      "finished": 1609
+      "finished": 1633
     }
   ]
 }
