@@ -332,6 +332,13 @@
   td.c-sec { min-width: 170px; max-width: 260px; }
   td.c-web { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   td.c-app { min-width: 120px; }
+  td.c-amzn { min-width: 150px; white-space: nowrap; font-size: 12.5px; }
+  a.amzn { display: flex; flex-direction: column; gap: 1px; color: var(--ink-2); text-decoration: none; }
+  a.amzn:hover { text-decoration: underline; }
+  a.amzn b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  a.amzn .on b { color: var(--green); }
+  a.amzn .us b { color: var(--brand); }
+  .amzn-none { color: var(--ink-3); font-size: 12px; }
 
   .badge {
     display: inline-block;
@@ -826,6 +833,7 @@
     { key: "loc", label: "Location" },
     { key: "dates", label: "Dates" },
     { key: "ex", label: "# of Exhibitors" },
+    { key: "amzn", label: "Amazon/US presence" },
     { key: "sector", label: "Sector" },
     { key: "web", label: "Website" },
     { key: "app", label: "App" }
@@ -836,6 +844,7 @@
       case "loc": return (s.country + " " + s.city).toLowerCase();
       case "dates": return (s.start_date || (s.months_covered[0] + "-99")) + s.name.toLowerCase();
       case "ex": var f = exFigure(s); return f.n == null ? -1 : f.n;
+      case "amzn": return s.amazon_research ? s.amazon_research.on_amazon : -1;
       case "sector": return (s.sectors || []).join(", ").toLowerCase();
       case "web": return hostOf(s.website);
       case "app": return { yes: 0, unknown: 1, no: 2 }[appKey(s)] + (s.app_name || "").toLowerCase();
@@ -937,6 +946,7 @@
         '<td class="c-loc">' + esc(s.city) + ", " + esc(s.country) + '<div class="venue">' + esc(s.venue) + "</div></td>" +
         '<td class="c-dates">' + esc(fmtRange(s)) + '<div class="days">' + dayCount(s) + "</div></td>" +
         '<td class="c-ex"><button class="ex ' + f.kind + '" data-ex="' + esc(s.id) + '" title="' + esc(exTitle) + '">' + exHtml + "</button></td>" +
+        '<td class="c-amzn">' + amznCell(s) + "</td>" +
         '<td class="c-sec" title="' + esc((s.sectors || []).join(", ")) + '">' + (s.sectors || []).slice(0, 3).map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") +
           ((s.sectors || []).length > 3 ? '<span class="chip more">+' + (s.sectors.length - 3) + " more</span>" : "") + "</td>" +
         '<td class="c-web">' + link(s.website, hostOf(s.website)) + "</td>" +
@@ -944,13 +954,23 @@
         '<td class="c-rm">' + (state.showRemoved
           ? '<button class="rm restore" data-restore="' + esc(s.id) + '" title="Put this show back in the calendar">Restore</button>'
           : '<button class="rm" data-rm="' + esc(s.id) + '" title="Not a fit: remove this show for everyone">✕ Not a fit</button>') + "</td></tr>";
-      if (open) tr += '<tr class="details"><td colspan="8">' + details(s) + "</td></tr>";
+      if (open) tr += '<tr class="details"><td colspan="9">' + details(s) + "</td></tr>";
       return tr;
     }).join("");
 
     body.innerHTML = (isResearched ? "" : notResearchedBox) +
       '<div class="tablewrap"><table>' + head + "<tbody>" + rows + "</tbody></table></div>";
     if (!isResearched) $("copyCmd").addEventListener("click", function () { copy(cmd); });
+  }
+
+  function amznCell(s) {
+    var a = s.amazon_research;
+    if (!a) return '<span class="amzn-none">Not researched yet</span>';
+    return '<a class="amzn" href="' + esc(a.source) + '" target="_blank" rel="noopener" title="' +
+      esc("Brand research sheet, " + fmtDate(a.as_of) + (a.note ? "\n" + a.note : "") + "\nClick to open") + '">' +
+      '<span><b>' + fmtN(a.total) + "</b> exhibitors</span>" +
+      '<span class="on"><b>' + fmtN(a.on_amazon) + "</b> on Amazon US</span>" +
+      '<span class="us"><b>' + fmtN(a.us_not_amazon) + "</b> US, not on Amazon</span></a>";
   }
 
   function details(s) {
@@ -970,6 +990,10 @@
       '<div><h4>Amazon fit</h4><p><span class="fit ' + esc(s.amazon_fit) + '">' + esc(s.amazon_fit === "strong" ? "Strong" : "Partial") + "</span>: " + esc(s.fit_notes) + "</p></div>" +
       "<div><h4>App</h4><p>" + appTxt + "</p></div>" +
       "<div><h4>Sectors</h4><p>" + esc((s.sectors || []).join(", ")) + "</p></div>" +
+      (s.amazon_research ? '<div class="wide"><h4>Amazon/US presence (brand research, ' + esc(fmtDate(s.amazon_research.as_of)) + ")</h4><p>" +
+        fmtN(s.amazon_research.total) + " exhibitors · " + fmtN(s.amazon_research.on_amazon) + " brands selling on Amazon US · " +
+        fmtN(s.amazon_research.us_not_amazon) + " brands in the US market but not on Amazon" +
+        (s.amazon_research.note ? "<br>" + esc(s.amazon_research.note) : "") + "<br>" + link(s.amazon_research.source, "Open the research sheet") + "</p></div>" : "") +
       '<div class="wide"><h4>Exhibitors: ' + esc(exText(s)) + "</h4>" +
         (exSrc.length ? "<ul><li>" + exSrc.join("</li><li>") + "</li></ul>" : "") +
         (s.exhibitors_note ? "<p>" + esc(s.exhibitors_note) + "</p>" : "") +
@@ -996,7 +1020,7 @@
     var th = e.target.closest("th[data-k]");
     if (th) {
       var k = th.dataset.k;
-      state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : (k === "ex" ? -1 : 1) };
+      state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : (k === "ex" || k === "amzn" ? -1 : 1) };
       render();
       return;
     }
@@ -1088,7 +1112,11 @@
     ["Dates", fmtRange], ["City", "city"], ["Country", "country"], ["Venue", "venue"], ["Organiser", "organiser"],
     ["Sectors", function (s) { return (s.sectors || []).join("; "); }], ["Audience", "audience"],
     ["Exhibitors", function (s) { var f = exFigure(s); return f.n == null ? "" : f.n; }],
-    ["Exhibitor figure", exText], ["Exhibitor status", "exhibitors_status"],
+    ["Exhibitor figure", exText],
+    ["Research: total exhibitors", function (s) { return s.amazon_research ? s.amazon_research.total : ""; }],
+    ["Research: on Amazon US", function (s) { return s.amazon_research ? s.amazon_research.on_amazon : ""; }],
+    ["Research: US, not on Amazon", function (s) { return s.amazon_research ? s.amazon_research.us_not_amazon : ""; }],
+    ["Research sheet", function (s) { return s.amazon_research ? s.amazon_research.source : ""; }], ["Exhibitor status", "exhibitors_status"],
     ["Exhibitor source", function (s) { return exFigure(s).src || ""; }], ["Exhibitor note", "exhibitors_note"],
     ["Sources checked", function (s) { return (s.sources_checked || []).join(" | "); }],
     ["Website", "website"], ["App", function (s) { return appKey(s); }], ["App name", "app_name"], ["App platform", "app_platform"],

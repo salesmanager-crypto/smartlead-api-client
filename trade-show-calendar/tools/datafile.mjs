@@ -104,6 +104,13 @@ export function validate({ meta, shows }) {
     if (s.exhibitors_status === "not_found" && !(s.sources_checked || []).length)
       errors.push(`${tag}: not_found needs sources_checked`);
     if (s.has_app === true && !s.app_name) warnings.push(`${tag}: has_app true but no app_name`);
+    if (s.amazon_research != null) {
+      const a = s.amazon_research;
+      for (const k of ["total", "on_amazon", "us_not_amazon"])
+        if (!Number.isInteger(a[k]) || a[k] < 0) errors.push(`${tag}: amazon_research.${k} must be a whole number`);
+      if (!isoDate(a.as_of)) errors.push(`${tag}: amazon_research.as_of must be YYYY-MM-DD`);
+      if (!/^https?:\/\//.test(a.source || "")) errors.push(`${tag}: amazon_research.source must be a URL`);
+    }
   }
   if (!isoDate(meta.last_updated)) errors.push("META.last_updated missing or not YYYY-MM-DD");
   return { errors, warnings };
