@@ -3,6 +3,28 @@
 Newest run first. Each entry: what was added, changed or removed, and why.
 
 
+
+## 2026-12-22: exhibitor re-check for January–February 2027, more Amazon/US presence
+
+**Exhibitor figures.** I ran a quick search (3 agents, 20 searches each) on the 30 January–February 2027 shows that had no figure. Organiser pages could not be opened, so every figure comes from search snippets. **16 now have a figure** (all from the last edition; none has a 2027 count yet):
+Intergift 250 (2026, brands), Pescare Show 160, IMOT about 300, Great British Shooting Show 200+, ILM about 300 brands, Negenmaandenbeurs about 180 (expected), Milano Fashion&Jewels 660 brands, MIPEL about 200 brands, Kids' Time 250, Festival International des Jeux 350 (2025), Bristol Hi-Fi Show 141 brands, Salon International de la Lingerie 220 brands, HOMI Milano 750+ brands, Motor Bike Expo 700, opti 354, IFLS + EICI about 400.
+Many are approximate or pre-show figures; each `exhibitors_note` says which.
+
+**Still not found (14):** Supreme Women&Men Düsseldorf and München, INNATEX, Formex, TWODAYS, Revolver, Warsaw Gift & Deco, Norddeutsche HiFi-Tage, Moda x Pure, STYL & KABO, VIVANESS, INTERMOT, Huishoudbeurs, TheOneMilano. Sources tried were added to `sources_checked`.
+Figures found but not used:
+- VIVANESS: only the combined BIOFACH total.
+- INTERMOT: "50+ brands announced".
+- TheOneMilano: only a five-show combined total.
+- Supreme Düsseldorf: from a staffing-agency listing.
+- Formex: one unconfirmed 360.
+- STYL & KABO: a 2024 figure.
+
+**Revolver Copenhagen:** no separate February 2027 edition found; it now runs jointly with CIFF in August. Note added; the show is still listed until confirmed.
+
+**Amazon/US presence** added from three new research sheets: Vicenzaoro (1,182 / 10 / 3), Expo Riva Schuh & Gardabags (about 750 / 6 / 3), Who's Next Paris (1,224 / 31 / 3; the brand list includes SIL and Interfilière). Vicenzaoro's exhibitor figure stays 1,300 (2026): the 1,182 is a count of a catalogue still filling up.
+
+**Team Google Sheet:** added HOMI Milano and Motor Bike Expo to January (rows 18–19) and Milano Fashion&Jewels to February (row 12), as they are now known to have over 500 exhibitors. Columns A–F only.
+
 ## 2026-12-22: Amazon/US presence column
 
 - New column **Amazon/US presence** on the calendar page, after "# of Exhibitors". Each researched show shows three numbers, one under the other: total exhibitors, brands selling on Amazon US, and brands in the US market but not on Amazon. Clicking it opens the research sheet. Shows without research say "Not researched yet". The column sorts by the Amazon count and is included in CSV exports.
