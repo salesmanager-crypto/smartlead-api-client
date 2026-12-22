@@ -218,6 +218,7 @@ Show fields:
 | `changes` | string[] | what changed in that run, e.g. "exhibitors: 1,240 (2025) → 1,310 (2026)" |
 | `last_verified` | `"YYYY-MM-DD"` | |
 | `notes` | string | anything else: app instructions, co-located shows, caveats |
+| `amazon_research` | object \| absent | optional, from the per-show "Amazon US Exhibitor Research" Google Sheets in Drive: `{total, on_amazon, us_not_amazon, as_of, source, note}`. `total` = exhibitors on the list used; `on_amazon` = brands selling on Amazon US (from the sheet's Notes tab); `us_not_amazon` = rows on its "US presence, not on Amazon" tab; `source` = the sheet URL. Shown in the page's "Amazon/US presence" column. Never written to the team Google Sheet (columns A–F only). |
 
 A show is labelled **New** when `added_on === META.last_updated` and **Updated** when
 `updated_on === META.last_updated`.

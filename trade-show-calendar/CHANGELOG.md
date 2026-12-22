@@ -2,6 +2,14 @@
 
 Newest run first. Each entry: what was added, changed or removed, and why.
 
+
+## 2026-12-22: Amazon/US presence column
+
+- New column **Amazon/US presence** on the calendar page, after "# of Exhibitors". Each researched show shows three numbers, one under the other: total exhibitors, brands selling on Amazon US, and brands in the US market but not on Amazon. Clicking it opens the research sheet. Shows without research say "Not researched yet". The column sorts by the Amazon count and is included in CSV exports.
+- Filled for 22 shows from the "Amazon US Exhibitor Research" sheets in Google Drive (Notes tab for the totals and Amazon counts, the "US presence, not on Amazon" tab for the third number): Artigiano in Fiera, Nordstil Winter, Top Drawer, Heimtextil, MARCA, Maison&Objet, Grüne Woche, Toy Fair London, boot Düsseldorf, Scotland's Trade Fair, Ambiente, ISM, CIFF, Spielwarenmesse, Spring Fair, BIOFACH, INHORGENTA, TrendSet, IWA OutdoorClassics, Cosmoprof Bologna, FOOD EXPO Greece, BEAUTY Düsseldorf.
+- SIAL Paris 2026 also has a research sheet, but it was held in October 2026 and isn't on the calendar.
+- The team Google Sheet was not changed (columns A–F rule).
+
 ## 2026-12-03: research March, April and May 2027 (both calendars)
 
 **Command:** the equivalent of `/research-month` for March, April and May 2027. No team removals were
