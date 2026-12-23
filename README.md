@@ -199,7 +199,7 @@ source: green ok, amber stale (no success in 36 hours, or waiting on setup), red
 the message).
 
 **Secrets** live in GitHub: Settings > Secrets and variables > Actions.
-`SMARTLEAD_API_KEY`, `PIPEDRIVE_API_TOKEN`, `PIPEDRIVE_COMPANY_DOMAIN`, `HEYREACH_API_KEY`, and
+`SMARTLEAD_API_KEY` (plus optional `SMARTLEAD_API_KEY_BACKUP`, used automatically if the main key is rejected), `PIPEDRIVE_API_TOKEN`, `PIPEDRIVE_COMPANY_DOMAIN`, `HEYREACH_API_KEY`, and
 `DASHBOARD_CONTENT_KEY` (the sign-in page's content key; print it with
 `node scripts/recover-content-key.mjs` and your dashboard login). Optional:
 `GOOGLE_SERVICE_ACCOUNT_JSON` + `SEO_TRACKER_FILE_ID` for the live SEO issue tracker. The Claude

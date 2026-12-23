@@ -24,7 +24,7 @@ const list = (r) => (Array.isArray(r) ? r : r?.data || []);
 const dateOf = (v) => (v ? String(v).slice(0, 10) : null);
 
 export async function pull(env, ctx = {}) {
-  const sl = new SmartleadClient({ apiKey: env.SMARTLEAD_API_KEY, baseUrl: env.SMARTLEAD_BASE_URL || undefined });
+  const sl = new SmartleadClient({ apiKey: env.SMARTLEAD_API_KEY, backupApiKey: env.SMARTLEAD_API_KEY_BACKUP, baseUrl: env.SMARTLEAD_BASE_URL || undefined });
   const TODAY = todayFn();
   const YDAY = addDays(TODAY, -1);
   const FROM = addDays(TODAY, -(WINDOW_DAYS - 1));

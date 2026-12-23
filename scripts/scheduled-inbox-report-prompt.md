@@ -13,6 +13,15 @@ is fully self-contained — you have no memory of any prior run.
   (`scripts/scheduled-dashboard-sync-prompt.md`, a different repo/artifact owned by another
   account) — do not touch that one from this routine.
 
+**Backup key (added 2026-12-23).** Before any SmartLead call, from the repo root run
+`source scripts/pick-smartlead-key.sh` in the same shell you make the calls from (re-run it at the
+start of each new shell). It tries `SMARTLEAD_API_KEY`, falls back to `SMARTLEAD_API_KEY_BACKUP` if
+the main key is missing or rejected (401), exports the working one as `SMARTLEAD_API_KEY`, and never
+prints a key. Node scripts using `src/client.js` also fall back on their own. If it prints
+`SmartLead key: backup`, put "Main SmartLead key was rejected; this run used the backup key. Replace
+SMARTLEAD_API_KEY in the environment settings." at the top of the report. If it prints
+`SmartLead key: none`, do not report a clean run: say both keys failed, with the status codes it printed.
+
 ## Step 1 — Generate the report
 
 From the repo root:
