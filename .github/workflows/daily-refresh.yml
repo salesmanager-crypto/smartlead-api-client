@@ -36,6 +36,7 @@ jobs:
         # as red pills on both dashboards.
         env:
           SMARTLEAD_API_KEY: ${{ secrets.SMARTLEAD_API_KEY }}
+          SMARTLEAD_API_KEY_BACKUP: ${{ secrets.SMARTLEAD_API_KEY_BACKUP }}
           SMARTLEAD_BASE_URL: ${{ secrets.SMARTLEAD_BASE_URL }}
           PIPEDRIVE_API_TOKEN: ${{ secrets.PIPEDRIVE_API_TOKEN }}
           PIPEDRIVE_COMPANY_DOMAIN: ${{ secrets.PIPEDRIVE_COMPANY_DOMAIN }}

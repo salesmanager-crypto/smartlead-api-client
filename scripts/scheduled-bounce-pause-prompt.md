@@ -18,6 +18,15 @@ SmartLead: direct REST client at `/home/user/smartlead-api-client` (`src/client.
 environment — do not hardcode, guess, or fabricate a key. If `SMARTLEAD_API_KEY` isn't set, stop and
 report that plainly rather than reporting a fake "0 bounces" clean run.
 
+**Backup key (added 2026-12-23).** Before any SmartLead call, from the repo root run
+`source scripts/pick-smartlead-key.sh` in the same shell you make the calls from (re-run it at the
+start of each new shell). It tries `SMARTLEAD_API_KEY`, falls back to `SMARTLEAD_API_KEY_BACKUP` if
+the main key is missing or rejected (401), exports the working one as `SMARTLEAD_API_KEY`, and never
+prints a key. Node scripts using `src/client.js` also fall back on their own. If it prints
+`SmartLead key: backup`, put "Main SmartLead key was rejected; this run used the backup key. Replace
+SMARTLEAD_API_KEY in the environment settings." at the top of the report. If it prints
+`SmartLead key: none`, do not report a clean run: say both keys failed, with the status codes it printed.
+
 ## Step 1 — Run the script
 
 ```

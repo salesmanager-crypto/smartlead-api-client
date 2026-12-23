@@ -15,8 +15,11 @@ resume, edit or reassign a mailbox or campaign from this routine. It reports; a 
 ## Step 0 - Repo and key
 In `/home/user/smartlead-api-client` run `git fetch origin main && git checkout -B main origin/main`
 (clone `https://github.com/salesmanager-crypto/smartlead-api-client.git` there first if it isn't
-present). Check `test -n "$SMARTLEAD_API_KEY"` without printing it. If it isn't set, skip to
-Step 2's failure email.
+present). Run `source scripts/pick-smartlead-key.sh` from the repo root (it never prints a key).
+It tries `SMARTLEAD_API_KEY`, then `SMARTLEAD_API_KEY_BACKUP`, and exports the one that works. If it
+prints `SmartLead key: none`, skip to Step 2's failure email and say both keys failed. If it prints
+`SmartLead key: backup`, add one line at the top of the email body: "Main SmartLead key was rejected;
+this review used the backup key. Replace SMARTLEAD_API_KEY in the environment settings."
 
 ## Step 1 - Run the review
 ```

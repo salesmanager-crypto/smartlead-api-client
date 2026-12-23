@@ -25,17 +25,23 @@ export class SmartleadClient {
   /**
    * @param {object} opts
    * @param {string} [opts.apiKey] - defaults to process.env.SMARTLEAD_API_KEY
+   * @param {string} [opts.backupApiKey] - defaults to process.env.SMARTLEAD_API_KEY_BACKUP. Used
+   *   once, for the rest of this client's life, if SmartLead rejects the main key with a 401.
    * @param {string} [opts.baseUrl] - defaults to process.env.SMARTLEAD_BASE_URL or the public API
    * @param {number} [opts.maxRetries] - retries on 429 and 5xx with exponential backoff (default 3)
    */
-  constructor({ apiKey, baseUrl, maxRetries = 3 } = {}) {
-    this.apiKey = apiKey || process.env.SMARTLEAD_API_KEY;
+  constructor({ apiKey, backupApiKey, baseUrl, maxRetries = 3 } = {}) {
+    this.apiKey = apiKey || process.env.SMARTLEAD_API_KEY || backupApiKey || process.env.SMARTLEAD_API_KEY_BACKUP;
+    const backup = backupApiKey || process.env.SMARTLEAD_API_KEY_BACKUP;
+    this._backupApiKey = backup && backup !== this.apiKey ? backup : null;
+    this.usingBackupKey = false;
     this.baseUrl = (baseUrl || process.env.SMARTLEAD_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, "");
     this.maxRetries = maxRetries;
 
     if (!this.apiKey) {
       throw new Error(
         "Missing Smartlead API key. Set SMARTLEAD_API_KEY in your environment/.env, " +
+          "(SMARTLEAD_API_KEY_BACKUP is used if the main key is missing or rejected), " +
           "or pass { apiKey } to `new SmartleadClient()`."
       );
     }
@@ -52,6 +58,7 @@ export class SmartleadClient {
 
     let attempt = 0;
     for (;;) {
+      if (url.searchParams.get("api_key") !== this.apiKey) url.searchParams.set("api_key", this.apiKey);
       const res = await fetch(url, {
         method,
         headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
@@ -65,13 +72,24 @@ export class SmartleadClient {
         continue;
       }
 
+      // Main key rejected: switch to the backup key (once) and repeat the same request.
+      if (res.status === 401 && this._backupApiKey && !this.usingBackupKey) {
+        await res.text().catch(() => {});
+        this.apiKey = this._backupApiKey;
+        this.usingBackupKey = true;
+        console.warn("Smartlead: main API key was rejected (401); using SMARTLEAD_API_KEY_BACKUP.");
+        continue;
+      }
+
       const text = await res.text();
       const data = text ? safeJsonParse(text) : null;
 
       if (!res.ok) {
+        const safeUrl = new URL(url);
+        safeUrl.searchParams.set("api_key", "***");
         throw new SmartleadError(
           `Smartlead API ${method} ${path} failed: ${res.status} ${res.statusText}`,
-          { status: res.status, body: data ?? text, url: url.toString(), method }
+          { status: res.status, body: data ?? text, url: safeUrl.toString(), method }
         );
       }
       return data;

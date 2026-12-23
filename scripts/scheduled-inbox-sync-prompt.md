@@ -5,12 +5,22 @@ This prompt is fully self-contained — you have no memory of any prior run.
 
 ## Access
 - SmartLead: direct REST API via `/home/user/smartlead-api-client` (`src/client.js` / `src/cli.js`).
-  Base URL and API key load from `/home/user/smartlead-api-client/.env`. Company account.
+  Base URL and API key load from `/home/user/smartlead-api-client/.env` or the environment
+  (`SMARTLEAD_API_KEY`, backup `SMARTLEAD_API_KEY_BACKUP`). Company account.
 - Pipedrive: use the connected Pipedrive MCP tools directly.
 - Checkpoint file: `/home/user/smartlead-api-client/.last-checkpoint` — an ISO 8601 timestamp
   of the last reply successfully processed. Read it at the start; write the newest
   `last_reply_time` you processed back to it at the end. If the file doesn't exist, default to
   24 hours before now.
+
+**Backup key (added 2026-12-23).** Before any SmartLead call, from the repo root run
+`source scripts/pick-smartlead-key.sh` in the same shell you make the calls from (re-run it at the
+start of each new shell). It tries `SMARTLEAD_API_KEY`, falls back to `SMARTLEAD_API_KEY_BACKUP` if
+the main key is missing or rejected (401), exports the working one as `SMARTLEAD_API_KEY`, and never
+prints a key. Node scripts using `src/client.js` also fall back on their own. If it prints
+`SmartLead key: backup`, put "Main SmartLead key was rejected; this run used the backup key. Replace
+SMARTLEAD_API_KEY in the environment settings." at the top of the report. If it prints
+`SmartLead key: none`, do not report a clean run: say both keys failed, with the status codes it printed.
 
 ## Unattended writes (added 2026-10-16)
 Every SmartLead and Pipedrive write in this procedure is pre-authorized by Yoni. **Never stop to
