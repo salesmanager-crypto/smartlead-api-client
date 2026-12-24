@@ -1,26 +1,26 @@
 {
-  "generatedAt": "2026-12-23T16:41:16.521Z",
-  "today": "2026-12-23",
+  "generatedAt": "2026-12-24T16:33:22.264Z",
+  "today": "2026-12-24",
   "sources": {
     "smartlead": {
       "lastSuccess": "2026-12-19T15:00:19.666Z",
-      "lastAttempt": "2026-12-23T16:40:57.567Z",
+      "lastAttempt": "2026-12-24T16:33:04.797Z",
       "error": "Smartlead API GET /campaigns/ failed: 401 Unauthorized",
       "records": 178,
       "note": null,
       "status": "error"
     },
     "pipedrive": {
-      "lastSuccess": "2026-12-23T16:40:56.778Z",
-      "lastAttempt": "2026-12-23T16:40:56.778Z",
+      "lastSuccess": "2026-12-24T16:33:03.757Z",
+      "lastAttempt": "2026-12-24T16:33:03.757Z",
       "error": null,
-      "records": 395,
+      "records": 394,
       "note": null,
       "status": "ok"
     },
     "heyreach": {
-      "lastSuccess": "2026-12-23T16:40:57.773Z",
-      "lastAttempt": "2026-12-23T16:40:57.773Z",
+      "lastSuccess": "2026-12-24T16:33:05.128Z",
+      "lastAttempt": "2026-12-24T16:33:05.128Z",
       "error": null,
       "records": 1,
       "note": null,
@@ -36,7 +36,7 @@
     },
     "seoIssues": {
       "lastSuccess": null,
-      "lastAttempt": "2026-12-23T16:41:16.518Z",
+      "lastAttempt": "2026-12-24T16:33:22.261Z",
       "error": null,
       "records": 239,
       "note": "Google secrets not set; showing the 2026-09-11 snapshot",
@@ -51,8 +51,8 @@
       "note": null
     },
     "tradeshows": {
-      "lastSuccess": "2026-12-23T16:41:16.519Z",
-      "lastAttempt": "2026-12-23T16:41:16.519Z",
+      "lastSuccess": "2026-12-24T16:33:22.261Z",
+      "lastAttempt": "2026-12-24T16:33:22.261Z",
       "error": null,
       "records": 226,
       "note": null,
