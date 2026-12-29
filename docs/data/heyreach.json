@@ -1,5 +1,5 @@
 {
-  "pulledAt": "2026-12-28T20:04:53.306Z",
+  "pulledAt": "2026-12-29T17:19:27.615Z",
   "primaryCampaignId": 561604,
   "linkedin": {
     "campaigns": 1,
@@ -12,7 +12,7 @@
     "processed": 1981,
     "pending": 0,
     "connectionsSent": 1801,
-    "accepted": 251,
+    "accepted": 252,
     "connNone": 180,
     "messagesSent": 267,
     "replies": 54,
@@ -33,7 +33,7 @@
       "processed": 1981,
       "pending": 0,
       "connectionsSent": 1801,
-      "accepted": 251,
+      "accepted": 252,
       "connNone": 180,
       "messagesSent": 267,
       "replies": 54,
